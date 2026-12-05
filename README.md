@@ -1,6 +1,6 @@
 # Galaxy Boy & Astro Girl
 
-A side-scrolling run and gun made with mojulo: pick Galaxy Boy or Astro Girl, Regular or Full Power, and play the Demo Level.
+A side-scrolling run and gun made with mojulo: pick Galaxy Boy or Astro Girl, Regular or Fully Powered, and play the Demo Level.
 
 Play: https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/
 

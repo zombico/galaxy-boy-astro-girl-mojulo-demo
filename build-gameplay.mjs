@@ -101,6 +101,11 @@ assert.equal(html.split(tick).length, 2);
 html = html.replace('/* bot trim start */', () => '/* gantries start */\n' + panoramaScript() + gantryScript() + '/* gantries end */\n/* bot trim start */')
   .replace(tick, '    __updateGantries();\n' + tick);
 
+const { crushViewScript } = await graph('scene/channels/controllable/crush-view');
+const crushStart = html.indexOf('// GALAXY CRUSH SEEN (crush-view.js)');
+const crushEnd = html.indexOf('window.__mojCtrl = {', crushStart);
+assert.ok(crushStart > 0 && crushEnd > crushStart && html.slice(crushStart, crushEnd).trim().endsWith('})();'));
+html = html.slice(0,crushStart) + crushViewScript() + html.slice(crushEnd);
 // Keep the presentation hooks in sync with the side-map channel.
 const { combatViewScript } = await graph('scene/channels/controllable/combat-view');
 function hookOnce(anchor, upgraded) {
@@ -109,10 +114,20 @@ function hookOnce(anchor, upgraded) {
   html = html.replace(anchor, () => upgraded);
 }
 html = html.replace(/\/\* combat start \*\/[\s\S]*?\/\* combat end \*\/\n/, '');
-hookOnce('/* gantries start */', '/* combat start */\n'+combatViewScript()+"const __roomInk = new URLSearchParams(location.search).get('room') === 'combat' && new URLSearchParams(location.search).get('look') === 'ink';\n"+'/* combat end */\n/* gantries start */');
+hookOnce('/* gantries start */', '/* combat start */\n'+combatViewScript(true)+"const __roomInk = new URLSearchParams(location.search).get('room') === 'combat' && new URLSearchParams(location.search).get('look') === 'ink';\n"+'/* combat end */\n/* gantries start */');
 hookOnce("if (typeof __inkBuild === 'function') __inkRigPart", "if ((__roomInk || !__combat.light(mesh, b.figure)) && typeof __inkBuild === 'function') __inkRigPart");
 hookOnce('    __updateFx();', '    __combat.tick(__bodies);\n    __updateFx();');
 hookOnce('__TRAIL.wheel : __TRAIL.life;', '__TRAIL.wheel : (e.mvRole === "finisher" ? .29 : e.rule.starSaber ? .23 : .19);');
+// A replay only needs the chosen rig and the stationary target. Avoid loading
+// all the other figures and allocating their ink geometry on every restart.
+hookOnce('const __FIGPOOL = await', `const __previewParams = new URLSearchParams(location.search);
+const __practice = __previewParams.get('room') === 'combat';
+const __previewId = __previewParams.get('pilot');
+const __needed = new Set(__world.entities.filter(e => e.id === 'foe-patrol-1' ||
+  (e.pilotable && (!__previewId || e.id === __previewId))).map(e => e.body.figure));
+const __FIGPOOL = await`);
+hookOnce('}).map(async (e) => [e[0], await __mojGet(e[1])]', '}).filter(([key])=>!__practice || __needed.has(key)).map(async (e) => [e[0], await __mojGet(e[1])]');
+hookOnce('const m = __makeBody(e); if (m) __bodies[e.id] = m;', 'if (__practice && !__needed.has(e.body?.figure)) continue; const m = __makeBody(e); if (m) __bodies[e.id] = m;');
 hookOnce('const _capture = false;', "const _capture = new URLSearchParams(location.search).get('room') === 'combat';");
 html = html.replace(/  \/\* room start \*\/[\s\S]*?\/\* room end \*\/\n/, '');
 hookOnce('  window.__mojCapture = {', `  /* room start */
@@ -137,13 +152,21 @@ hookOnce('  window.__mojCapture = {', `  /* room start */
         e.body.hp = distance < 2 ? 60 : 30;
       }
     },
-    draw(offset,height,width) {
+    prime() {
+      const state = __world.byId[__world.pilotId].crush;
+      if (state) state.fill=1;
+    },
+    draw(offset,height,width,clearOverhead=false) {
+      if (clearOverhead) for (const obj of scene.children) {
+        if (obj.name.startsWith("gantry-")) obj.visible=false;
+      }
       const y=start+offset, z=floor+height;
       camera.up.set(0,0,1);
       camera.position.set(12,y,z+.38);
       camera.lookAt(0,y,z);
       camera.fov=360/Math.PI*Math.atan(width/(24*camera.aspect));
       camera.updateProjectionMatrix();
+      window.__mojCrush.tick();
       renderer.render(scene,camera);
     }
   };

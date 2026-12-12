@@ -22,9 +22,10 @@
 <label>Playback<select id="speed"><option value="1">1×</option><option value=".5" selected>½×</option><option value=".25">¼×</option></select></label>
 <output id="status" aria-live="off"></output>
 </section>
-<p>Recorded inputs on the antenna yard. Pause and step through individual frames at 60 ticks per second. The patrol bot is stationary for comparison.</p>
+<p>Recorded inputs on the antenna yard. Pause and step through individual frames at 60 ticks per second. The target stays still. Ultimate replays start with a full meter.</p>
 </main>
 <script type="module">
+import { take } from './combat-takes.mjs';
 const byId = id => document.getElementById(id);
 const [pilot,suit,action,look,go,level,loading,pause,step,speed,status] =
   'pilot suit action look go level loading pause step speed status'.split(' ').map(byId);
@@ -32,6 +33,8 @@ function options() {
   const previous=action.value, saber=pilot.value==='costar', full=!!suit.value;
   const choices = saber ? [['combo','Three cuts'],['air','Air cut']] : [['tap','Tap shot'],['green','First charge'],['gold','Gold charge']];
   if (full) choices.push(saber ? ['wave','Crescent wave'] : ['galaxy','Galaxy Shot']);
+  if (full && saber) choices.push(['dive','Lightning Step'],['rise','Moondragon']);
+  if (full) choices.push(['ultimate',saber?'Astral Severance':'Galaxy Crush']);
   choices.push(['dash','Ground dash']);
   if (saber || full) choices.push(['boost','Air dash']);
   action.replaceChildren(...choices.map(([id,name])=>new Option(name,id)));
@@ -44,11 +47,9 @@ function load() {
   running=false; step.disabled=pause.disabled=true;
   loading.hidden=false; status.value='Loading';
   const url=new URL('levels/gba-level-first-0.html',location.href);
-  url.searchParams.set('room','combat'); url.searchParams.set('look',look.value);
+  url.searchParams.set('room','combat'); url.searchParams.set('pilot',pilot.value+suit.value); url.searchParams.set('look',look.value);
   const clip=action.value, saber=pilot.value==='costar';
-  const hold=({tap:1,green:33,gold:93,galaxy:153,wave:60})[clip] || 0;
-  const dash=clip==='dash'||clip==='boost', air=clip==='air'||clip==='boost';
-  const distance=dash ? 0 : saber && clip!=='wave' ? 1.45 : 3.7;
+  const replay=take(clip,saber);
   clearInterval(timer);
   url.searchParams.set("take",++run); level.src=url;
   const started=performance.now();
@@ -60,23 +61,20 @@ function load() {
     const clean=w.document.createElement("style");
     clean.textContent="body > :not(#wrap), #wrap > :not(#c){display:none!important}";
     w.document.head.append(clean);
-    w.combatLab.select(pilot.value+suit.value,distance);
-    movie={w,clip,hold,distance,air,dash,end:Math.max(100,hold+63)};
+    w.combatLab.select(pilot.value+suit.value,replay.distance);
+    movie={w,clip,...replay};
     loading.hidden=true; step.disabled=pause.disabled=false;
     tick=0; elapsed=0; last=performance.now(); running=true; pause.textContent='Pause';
     draw(1); frame=requestAnimationFrame(play);
   },80);
 }
 function draw(n) {
-  const {w,clip,hold,distance,air,dash,end}=movie;
+  const {w,clip,input,view,end}=movie;
   while(n-->0 && tick<end) {
-    const t=tick++-8;
-    const fire=clip==='combo' ? [0,14,28].includes(t) : clip==='air' ? t===7 : t>=0 && t<hold;
-    const boostAt=air?12:0;
-    w.__mojCapture.step({dt:1/60,draw:false,input:{fire,jump:air&&t===0,jumpHeld:air&&t>=0&&t<13,
-      strafe:dash&&t>=0&&t<30?1:0,boost:dash&&t>=boostAt&&t<boostAt+9}});
+    if (clip==='ultimate' && tick===7) w.combatLab.prime();
+    w.__mojCapture.step({dt:1/60,draw:false,input:input(tick++)});
   }
-  w.combatLab.draw((dash?2:distance*.46),air?1.75:1.06,air?8:dash?7:distance<2?5.6:7.3);
+  w.combatLab.draw(...view);
   status.value='Frame '+tick+' / '+end;
   if (tick===end) { running=false; pause.textContent='Replay'; step.disabled=true; }
 }

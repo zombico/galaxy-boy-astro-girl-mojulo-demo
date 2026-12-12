@@ -29,3 +29,9 @@ Use `node build-gameplay.mjs ../mojulo --check` to check for drift without writi
 ## Outdoor artwork
 
 The antenna yard and sky bridge use the starter's `relay` and `sunrise` panoramas. The demo adds two painted skies under `levels/sky/`. Keep that directory beside the level HTML when hosting. If either image fails to load, the renderer retains its procedural sky. The moving suspension cables, steel panels and falling bridge sections render independently of the images. No generation service runs in the game.
+
+## Combat room
+
+Serve this directory over HTTP and open [combat-room.html](combat-room.html). The room runs the level in capture mode with a fixed camera in the antenna yard. Choose a pilot, suit and action. Use **Original ink** and **Rim light** to compare the same move. Pause and step by one simulation frame, or replay at full, half or quarter speed. Replay reloads the level to reset the rig, particles and target.
+
+The room uses scripted inputs. Its stationary patrol bot has 60 HP for the three-cut string and 30 HP for ranged shots. Dash demonstrations remove the target. These changes only apply inside the room. Normal runs use the original enemies and the new pilot rim lighting.

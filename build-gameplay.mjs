@@ -101,6 +101,55 @@ assert.equal(html.split(tick).length, 2);
 html = html.replace('/* bot trim start */', () => '/* gantries start */\n' + panoramaScript() + gantryScript() + '/* gantries end */\n/* bot trim start */')
   .replace(tick, '    __updateGantries();\n' + tick);
 
+// Keep the presentation hooks in sync with the side-map channel.
+const { combatViewScript } = await graph('scene/channels/controllable/combat-view');
+function hookOnce(anchor, upgraded) {
+  if (html.includes(upgraded)) return;
+  assert.equal(html.split(anchor).length, 2, 'Missing or repeated combat hook ' + anchor);
+  html = html.replace(anchor, () => upgraded);
+}
+html = html.replace(/\/\* combat start \*\/[\s\S]*?\/\* combat end \*\/\n/, '');
+hookOnce('/* gantries start */', '/* combat start */\n'+combatViewScript()+"const __roomInk = new URLSearchParams(location.search).get('room') === 'combat' && new URLSearchParams(location.search).get('look') === 'ink';\n"+'/* combat end */\n/* gantries start */');
+hookOnce("if (typeof __inkBuild === 'function') __inkRigPart", "if ((__roomInk || !__combat.light(mesh, b.figure)) && typeof __inkBuild === 'function') __inkRigPart");
+hookOnce('    __updateFx();', '    __combat.tick(__bodies);\n    __updateFx();');
+hookOnce('__TRAIL.wheel : __TRAIL.life;', '__TRAIL.wheel : (e.mvRole === "finisher" ? .29 : e.rule.starSaber ? .23 : .19);');
+hookOnce('const _capture = false;', "const _capture = new URLSearchParams(location.search).get('room') === 'combat';");
+html = html.replace(/  \/\* room start \*\/[\s\S]*?\/\* room end \*\/\n/, '');
+hookOnce('  window.__mojCapture = {', `  /* room start */
+  const yard = __world.camera.rule.zones.findIndex(z=>z.panorama?.theme==='relay');
+  const zone = __world.camera.rule.zones[yard];
+  const start = zone.gantry[1].s0+1;
+  const floor = zone.panorama.floors.find(([a,b])=>start>=a && start<b)[3];
+  window.combatLab = {
+    select(id, distance) {
+      __msParamsHooked = true;
+      __applyMatchParams({pilot:id});
+      const p = __world.byId[__world.pilotId];
+      p.transform.pos = [0,start,floor+.015];
+      __world.camera._zoneAt=yard;
+      __world.camera._cut=true;
+      for (const e of [...__world.entities]) {
+        if (e.team !== 'foes') continue;
+        if (e.id !== 'foe-patrol-1' || !distance) { __msDespawn(e.id); continue; }
+        e.rule = { type:'none' };
+        delete e.weapon; e.ambientRule = e.rule;
+        e.transform.pos = [0,start+distance,floor+.012];
+        e.body.hp = distance < 2 ? 60 : 30;
+      }
+    },
+    draw(offset,height,width) {
+      const y=start+offset, z=floor+height;
+      camera.up.set(0,0,1);
+      camera.position.set(12,y,z+.38);
+      camera.lookAt(0,y,z);
+      camera.fov=360/Math.PI*Math.atan(width/(24*camera.aspect));
+      camera.updateProjectionMatrix();
+      renderer.render(scene,camera);
+    }
+  };
+  /* room end */
+  window.__mojCapture = {`);
+
 if (process.argv.includes('--simulate')) {
   // Isolate movement from combat. Start each pilot on the real approach floor.
   const { composeLive } = await graph('worlds/controllable/compose');

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combat room · Galaxy Boy &amp; Astro Girl</title>
+<style>
+*{box-sizing:border-box}body{background:linear-gradient(125deg,#121b35,#060c17 58%);color:#dceaff;font:16px system-ui;margin:0;min-height:100vh}main{width:min(100% - 32px,1000px);margin:auto;padding:4vh 0}h1{font-size:clamp(23px,4vw,38px);font-style:italic;text-transform:uppercase;margin:6px 0 20px}small,output,label{font:700 12px monospace;letter-spacing:.08em;text-transform:uppercase;color:#75f5f6}section{display:flex;flex-wrap:wrap;gap:12px;align-items:end}select,button{display:block;background:#182940;border:1px solid #425f80;color:white;font:bold 15px system-ui;padding:10px;margin-top:5px;cursor:pointer}button{min-width:90px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}button:hover,button:focus,select:focus{background:#2b5072}#go{background:#6df9eb;color:#091c27}article{position:relative;aspect-ratio:16/9;background:#030b13;margin:16px 0;border-top:2px solid #6df9eb;border-bottom:2px solid #6582a8}iframe{width:100%;height:100%;border:0;display:block}output{margin-left:auto;padding:12px 0}p{font-size:14px;color:#a9bad1}#loading{position:absolute;inset:40% 0;text-align:center;color:#8afff8;pointer-events:none}button:disabled{opacity:.45}
+</style>
+<main>
+<small>Galaxy Boy &amp; Astro Girl &nbsp; // &nbsp; Animation review</small>
+<h1>Combat room</h1>
+<section>
+<label>Pilot<select id="pilot"><option value="hero">Galaxy Boy</option><option value="costar">Astro Girl</option></select></label>
+<label>Suit<select id="suit"><option value="">Regular</option><option value="-full">Fully Powered</option></select></label>
+<label>Action<select id="action"></select></label>
+<label>Lighting<select id="look"><option value="rim">Rim light</option><option value="ink">Original ink</option></select></label>
+<button id="go">Replay</button>
+</section>
+<article><iframe id="level" title="Combat preview"></iframe><strong id="loading">Loading stage…</strong></article>
+<section>
+<button id="pause">Pause</button><button id="step">Step +1</button>
+<label>Playback<select id="speed"><option value="1">1×</option><option value=".5" selected>½×</option><option value=".25">¼×</option></select></label>
+<output id="status" aria-live="off"></output>
+</section>
+<p>Recorded inputs on the antenna yard. Pause and step through individual frames at 60 ticks per second. The patrol bot is stationary for comparison.</p>
+</main>
+<script type="module">
+const byId = id => document.getElementById(id);
+const [pilot,suit,action,look,go,level,loading,pause,step,speed,status] =
+  'pilot suit action look go level loading pause step speed status'.split(' ').map(byId);
+function options() {
+  const previous=action.value, saber=pilot.value==='costar', full=!!suit.value;
+  const choices = saber ? [['combo','Three cuts'],['air','Air cut']] : [['tap','Tap shot'],['green','First charge'],['gold','Gold charge']];
+  if (full) choices.push(saber ? ['wave','Crescent wave'] : ['galaxy','Galaxy Shot']);
+  choices.push(['dash','Ground dash']);
+  if (saber || full) choices.push(['boost','Air dash']);
+  action.replaceChildren(...choices.map(([id,name])=>new Option(name,id)));
+  if (choices.some(([id])=>id===previous)) action.value=previous;
+  load();
+}
+let run=0, running=false, tick=0, timer, movie, last, elapsed, frame;
+function load() {
+  cancelAnimationFrame(frame);
+  running=false; step.disabled=pause.disabled=true;
+  loading.hidden=false; status.value='Loading';
+  const url=new URL('levels/gba-level-first-0.html',location.href);
+  url.searchParams.set('room','combat'); url.searchParams.set('look',look.value);
+  const clip=action.value, saber=pilot.value==='costar';
+  const hold=({tap:1,green:33,gold:93,galaxy:153,wave:60})[clip] || 0;
+  const dash=clip==='dash'||clip==='boost', air=clip==='air'||clip==='boost';
+  const distance=dash ? 0 : saber && clip!=='wave' ? 1.45 : 3.7;
+  clearInterval(timer);
+  url.searchParams.set("take",++run); level.src=url;
+  const started=performance.now();
+  timer=setInterval(()=>{
+    const w=level.contentWindow;
+    if (performance.now()-started>90000) {clearInterval(timer);loading.textContent='Stage unavailable. Serve this folder over HTTP and replay.';return;}
+    if (w.location.href!==url.href || !w.__mojCapture?.ready) return;
+    clearInterval(timer);
+    const clean=w.document.createElement("style");
+    clean.textContent="body > :not(#wrap), #wrap > :not(#c){display:none!important}";
+    w.document.head.append(clean);
+    w.combatLab.select(pilot.value+suit.value,distance);
+    movie={w,clip,hold,distance,air,dash,end:Math.max(100,hold+63)};
+    loading.hidden=true; step.disabled=pause.disabled=false;
+    tick=0; elapsed=0; last=performance.now(); running=true; pause.textContent='Pause';
+    draw(1); frame=requestAnimationFrame(play);
+  },80);
+}
+function draw(n) {
+  const {w,clip,hold,distance,air,dash,end}=movie;
+  while(n-->0 && tick<end) {
+    const t=tick++-8;
+    const fire=clip==='combo' ? [0,14,28].includes(t) : clip==='air' ? t===7 : t>=0 && t<hold;
+    const boostAt=air?12:0;
+    w.__mojCapture.step({dt:1/60,draw:false,input:{fire,jump:air&&t===0,jumpHeld:air&&t>=0&&t<13,
+      strafe:dash&&t>=0&&t<30?1:0,boost:dash&&t>=boostAt&&t<boostAt+9}});
+  }
+  w.combatLab.draw((dash?2:distance*.46),air?1.75:1.06,air?8:dash?7:distance<2?5.6:7.3);
+  status.value='Frame '+tick+' / '+end;
+  if (tick===end) { running=false; pause.textContent='Replay'; step.disabled=true; }
+}
+function play(now) {
+  if (!running) return;
+  elapsed+=Math.min(.1,(now-last)/1000)*60*Number(speed.value); last=now;
+  if (elapsed>=1) {draw(Math.floor(elapsed)); elapsed%=1;}
+  if (running) frame=requestAnimationFrame(play);
+}
+pause.onclick=()=>{
+  if (tick===movie.end) return load();
+  running=!running; cancelAnimationFrame(frame);
+  pause.textContent=running?'Pause':'Resume';
+  if(running) { last=performance.now(); frame=requestAnimationFrame(play); }
+};
+step.onclick=()=>{ if(running) pause.click(); draw(1); };
+pilot.onchange=suit.onchange=options;
+look.onchange=action.onchange=go.onclick=load;
+options();
+</script>
+</html>

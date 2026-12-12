@@ -124,6 +124,11 @@ const crushStart = html.indexOf('// GALAXY CRUSH SEEN (crush-view.js)');
 const crushEnd = html.indexOf('window.__mojCtrl = {', crushStart);
 assert.ok(crushStart > 0 && crushEnd > crushStart && html.slice(crushStart, crushEnd).trim().endsWith('})();'));
 html = html.slice(0,crushStart) + crushViewScript() + html.slice(crushEnd);
+const { rockScript } = await graph('scene/channels/controllable/rock-view');
+const rockStart=html.indexOf('// THE ROCK (rock-view.js)');
+const rockEnd=html.indexOf('\n',html.indexOf('stepControllable = (dt, inputOverride) => { __rockStep0',rockStart));
+assert.ok(rockStart>0 && rockEnd>rockStart);
+html=html.slice(0,rockStart)+rockScript().trim()+html.slice(rockEnd);
 // Keep the presentation hooks in sync with the side-map channel.
 const { combatViewScript } = await graph('scene/channels/controllable/combat-view');
 function hookOnce(anchor, upgraded) {
@@ -134,6 +139,7 @@ function hookOnce(anchor, upgraded) {
 html = html.replace(/\/\* combat start \*\/[\s\S]*?\/\* combat end \*\/\n/, '');
 hookOnce('/* gantries start */', '/* combat start */\n'+combatViewScript(true)+"const __roomInk = new URLSearchParams(location.search).get('room') === 'combat' && new URLSearchParams(location.search).get('look') === 'ink';\n"+'/* combat end */\n/* gantries start */');
 hookOnce("if (typeof __inkBuild === 'function') __inkRigPart", "if ((__roomInk || !__combat.light(mesh, b.figure)) && typeof __inkBuild === 'function') __inkRigPart");
+hookOnce('__syncRigEntity(e, m, rigFig, dt);', '__syncRigEntity(e, m, rigFig, dt); if (rigFig.fig.workbot) __workMotion(THREE, e, rigFig);');
 hookOnce('    __updateFx();', '    __combat.tick(__bodies);\n    __updateFx();');
 hookOnce('__TRAIL.wheel : __TRAIL.life;', '__TRAIL.wheel : (e.mvRole === "finisher" ? .29 : e.rule.starSaber ? .23 : .19);');
 // A replay only needs the chosen rig and the stationary target. Avoid loading

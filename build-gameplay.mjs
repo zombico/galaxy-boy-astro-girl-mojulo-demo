@@ -18,6 +18,7 @@ const { sideMapBossCast } = await graph('gameworld/side-map/boss-cast');
 const { sideMapOf } = await graph('gameworld/side-map/scene');
 const { botTrimScript } = await graph('scene/channels/controllable/bot-trim');
 
+const { panoramaScript } = await graph('scene/channels/controllable/panorama-view');
 const { gantryScript } = await graph('scene/channels/controllable/gantry-view');
 const { buildSideMap } = await graph('worlds/controllable/sidemap');
 const { buildRulesPlatform } = await graph('worlds/controllable/rules-platform');
@@ -77,6 +78,13 @@ for (const [i, zone] of camera.zones.entries()) {
   delete zone.gantry;
   if (map.layout.zones[i].gantry) zone.gantry = map.layout.zones[i].gantry;
 }
+const { sideMapPlay } = await graph('gameworld/side-map/play');
+const resolved = sideMapPlay(map.layout, { stature: 1.67 }).camera;
+for (const [i, zone] of camera.zones.entries()) {
+  delete zone.panorama;
+  const p = resolved.zones[i].panorama;
+  if (p) zone.panorama = { ...p, image: 'sky/' + p.theme + '.webp' };
+}
 const cameraStart = html.indexOf(', camera: ', start) + ', camera: '.length;
 html = html.slice(0, cameraStart) + JSON.stringify(camera) + html.slice(html.indexOf(', pilot:', cameraStart));
 function replaceBuilder(builder, next) {
@@ -90,13 +98,12 @@ const tick = '    for (const e of __world.entities) __syncEntity(e, dt);';
 html = html.replace(/\/\* gantries start \*\/[\s\S]*?\/\* gantries end \*\/\n/, '')
   .replace('    __updateGantries();\n' + tick, tick);
 assert.equal(html.split(tick).length, 2);
-html = html.replace('/* bot trim start */', () => '/* gantries start */\n' + gantryScript() + '/* gantries end */\n/* bot trim start */')
+html = html.replace('/* bot trim start */', () => '/* gantries start */\n' + panoramaScript() + gantryScript() + '/* gantries end */\n/* bot trim start */')
   .replace(tick, '    __updateGantries();\n' + tick);
 
 if (process.argv.includes('--simulate')) {
   // Isolate movement from combat. Start each pilot on the real approach floor.
   const { composeLive } = await graph('worlds/controllable/compose');
-  const { sideMapPlay } = await graph('gameworld/side-map/play');
   const { groundOf } = await graph('playscape/terrain');
   const engine = composeLive(), play = sideMapPlay(map.layout, { stature: 1.67 });
   const ground = groundOf(play.colliders, -1e4);

@@ -25,3 +25,7 @@ The illustrations ship with the game. Playing and rebuilding require no image ge
 Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the robot parts, upper routes and matching movement code. It uses the existing level HTML as a template. A change to the baked floor layout, boss roster or figure library requires a full level export.
 
 Use `node build-gameplay.mjs ../mojulo --check` to check for drift without writing. Add `--simulate` to play all four pilot and mode combinations with Mojulo's side-map bot. The check requires a Drake defeat with lives left and a clear first charge. Separate movement checks visit each of the three upper routes with all four configurations without enemies. The bot exercises the common traversal route and basic attacks. It does not optimize the full-power abilities.
+
+## Outdoor artwork
+
+The antenna yard and sky bridge use the starter's `relay` and `sunrise` panoramas. The demo adds two painted skies under `levels/sky/`. Keep that directory beside the level HTML when hosting. If either image fails to load, the renderer retains its procedural sky. The moving suspension cables, steel panels and falling bridge sections render independently of the images. No generation service runs in the game.

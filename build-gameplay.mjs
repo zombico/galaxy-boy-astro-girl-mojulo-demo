@@ -1,5 +1,6 @@
 // Refresh the encounter layer of this baked level. Keep the existing geometry,
-// rig assets, player rules, audio, camera and shell. Run from the demo root.
+// pilot assets, player rules, audio, camera and shell. Run from the demo root.
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -66,6 +67,23 @@ const marker = 'function __syncEntity(e, dt) {';
 const hook = 'if (m.userData.toonKey) __toonKeyOf(e, m);';
 const call = ' __botTrim(THREE, e, m);';
 let html = original.slice(0, start) + JSON.stringify(entities) + original.slice(end);
+// Repack the two independent workbot rigs and refresh the loader's byte counts.
+const { workbotFigure } = await graph('workbots/index');
+for (const id of ['mini-bulwark','boss-drake']) {
+  const entity = foes.find(e=>e.id===id);
+  const old = html.match(new RegExp('assets/figures/'+id+'-[a-f0-9]{8}[.]json'))[0];
+  const fig = workbotFigure({card:id.split('-')[1]});
+  assert.equal(fig.workbot.height, JSON.parse(readFileSync(old)).workbot.height);
+  assert.equal(entity.body.scale, entities.find(e=>e.id===id).body.scale);
+  const data = JSON.stringify(fig);
+  const hash = createHash('sha256').update(data).digest('hex').slice(0,8);
+  const path = 'assets/figures/'+id+'-'+hash+'.json';
+  if (process.argv.includes('--check')) assert.equal(readFileSync(path,'utf8'),data);
+  else writeFileSync(path,data);
+  const size = readFileSync(old).length;
+  assert.ok(html.includes(old+'":'+size));
+  html = html.replace(old+'":'+size,path+'":'+Buffer.byteLength(data)).replaceAll(old,path);
+}
 html = html.replace(/\/\* bot trim start \*\/[\s\S]*?\/\* bot trim end \*\/\n/, '').replace(hook + call, hook);
 assert.equal(html.split(marker).length, 2);
 assert.equal(html.split(hook).length, 2);

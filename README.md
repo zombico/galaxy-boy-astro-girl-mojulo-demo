@@ -22,7 +22,7 @@ The illustrations ship with the game. Playing and rebuilding require no image ge
 
 ## Rebuild the opening encounters
 
-Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the robot parts, upper routes and matching movement code. It uses the existing level HTML as a template. A change to the baked floor layout, boss roster or figure library requires a full level export.
+Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the robot parts, upper routes and matching movement code. It uses the existing level HTML as a template. The build also regenerates Bulwark and Drake from Mojulo’s workbot cards, including the hashed figure files and loading sizes. Changes to the baked floor layout, boss roster or other figure assets require a full level export.
 
 Use `node build-gameplay.mjs ../mojulo --check` to check for drift without writing. Add `--simulate` to play all four pilot and mode combinations with Mojulo's side-map bot. The check requires a Drake defeat with lives left and a clear first charge. Separate movement checks visit each of the three upper routes with all four configurations without enemies. The bot exercises the common traversal route and basic attacks. It does not optimize the full-power abilities.
 

@@ -18,6 +18,10 @@ const { sideMapBossCast } = await graph('gameworld/side-map/boss-cast');
 const { sideMapOf } = await graph('gameworld/side-map/scene');
 const { botTrimScript } = await graph('scene/channels/controllable/bot-trim');
 
+const { gantryScript } = await graph('scene/channels/controllable/gantry-view');
+const { buildSideMap } = await graph('worlds/controllable/sidemap');
+const { buildRulesPlatform } = await graph('worlds/controllable/rules-platform');
+
 const file = 'levels/gba-level-first-0.html';
 const original = readFileSync(file, 'utf8');
 const prefix = 'const __world = __CW.createWorld({ entities: ';
@@ -67,7 +71,74 @@ assert.equal(html.split(hook).length, 2);
 html = html.replace(marker, () => '/* bot trim start */\n' + botTrimScript() + '/* bot trim end */\n' + marker)
   .replace(hook, hook + call);
 
+// One-way surfaces are read by the pilot and the renderer from the same
+// camera recipe. They must never enter the baked ground raycast.
+for (const [i, zone] of camera.zones.entries()) {
+  delete zone.gantry;
+  if (map.layout.zones[i].gantry) zone.gantry = map.layout.zones[i].gantry;
+}
+const cameraStart = html.indexOf(', camera: ', start) + ', camera: '.length;
+html = html.slice(0, cameraStart) + JSON.stringify(camera) + html.slice(html.indexOf(', pilot:', cameraStart));
+function replaceBuilder(builder, next) {
+  const a = html.indexOf('function ' + builder.name + '(E) {'), b = html.indexOf(next, a);
+  assert.ok(a > 0 && b > a, 'Missing engine block ' + builder.name);
+  html = html.slice(0,a) + builder.toString() + html.slice(b);
+}
+replaceBuilder(buildRulesPlatform, ',\nfunction buildWall(E)');
+replaceBuilder(buildSideMap, '\n]);\n' + prefix);
+const tick = '    for (const e of __world.entities) __syncEntity(e, dt);';
+html = html.replace(/\/\* gantries start \*\/[\s\S]*?\/\* gantries end \*\/\n/, '')
+  .replace('    __updateGantries();\n' + tick, tick);
+assert.equal(html.split(tick).length, 2);
+html = html.replace('/* bot trim start */', () => '/* gantries start */\n' + gantryScript() + '/* gantries end */\n/* bot trim start */')
+  .replace(tick, '    __updateGantries();\n' + tick);
+
 if (process.argv.includes('--simulate')) {
+  // Isolate movement from combat. Start each pilot on the real approach floor.
+  const { composeLive } = await graph('worlds/controllable/compose');
+  const { sideMapPlay } = await graph('gameworld/side-map/play');
+  const { groundOf } = await graph('playscape/terrain');
+  const engine = composeLive(), play = sideMapPlay(map.layout, { stature: 1.67 });
+  const ground = groundOf(play.colliders, -1e4);
+  const routes = camera.zones.filter(z => z.gantry);
+  assert.deepEqual(routes.map(z => z.gantry.length), [3, 3, 8]);
+  for (const { gantry: decks } of routes) for (const pilot of pilots) {
+    const start = decks[0].s0 - 1.95;
+    const world = engine.createWorld({
+      entities: [{ id: 'hero', pilotable: true, rule: pilot.rule, body: { type: 'none' },
+        transform: { pos: [0, start, ground([0, start, decks[0].top]) + .01], heading: Math.PI / 2 } }],
+      camera, pilot: 'hero', colliders: play.colliders,
+    });
+    const hero = world.byId.hero, seen = new Set();
+    let airAt = Infinity, boostUntil = 0, usedAir = false;
+    for (let frame = 0; frame < 520; frame++) {
+      const [, s, z] = hero.transform.pos;
+      const i = decks.findIndex(d => s >= d.s0 && s < d.s1 && Math.abs(z - d.top) < .03);
+      if (i >= 0 && hero.grounded) {
+        seen.add(i);
+        if (i === decks.length - 1) break;
+      }
+      const gap = i >= 0 && decks[i+1] ? decks[i+1].s0 - decks[i].s1 : 0;
+      const left = i >= 0 ? decks[i].s1 - s : Infinity;
+      const long = gap > 4;
+      const jump = frame === 4 || (gap > .1 && left < (long ? .44 : .88) && hero.grounded);
+      if (jump && long) {
+        if (pilot.rule.dash.air) airAt = frame + 24;
+        else boostUntil = frame + 12;
+      }
+      const boost = (long && left < 1.4 && !pilot.rule.dash.air) ||
+        frame < boostUntil || (frame >= airAt && frame < airAt + 12);
+      engine.stepWorld(world, { strafe: frame < 3 ? 0 : 1, jump, jumpHeld: true, boost }, 1/60, { ground });
+      if (hero.dashAir && hero.dashT > 0) usedAir = true;
+    }
+    assert.equal(seen.size, decks.length, pilot.id + ' missed a deck at ' + start);
+    assert.equal(world.sideFalls, 0);
+    if (decks.some(d => d.delay)) {
+      assert.equal(Object.keys(world.camera._deckTimes).length, 4);
+      assert.equal(usedAir, !!pilot.rule.dash.air);
+    }
+  }
+  console.log('Upper routes passed for all four pilot configurations');
   const { resolveWorldScene } = await graph('worlds/world-scene');
   const { simLevel } = await graph('game/level-sim');
   const { faceGround, pageGroundFaces, SIM_DT } = await graph('game/level-equivalence');

@@ -6,7 +6,13 @@ A side-scrolling run and gun made with mojulo: pick Galaxy Boy or Astro Girl, Re
 
 Play: https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/
 
-Controls: A / D run · Space jump · F dash · J fire or cut (hold: charge) · Enter menu.
+Controls: A / D run · Space jump · S drop through a catwalk · F dash · J fire or cut (hold: charge) · Enter menu.
+
+## Upper routes
+
+Jump through a cyan platform in the antenna yard and land on it from above. In the neon market, use the upper platforms to cross a gap in smaller jumps.
+
+On the sky bridge, keep moving across the four amber panels. Each shakes, drops after 0.82 seconds and resets four seconds after contact. The roof below catches you. At the last cyan edge, Regular Galaxy Boy can dash into a jump. Astro Girl can jump first and dash in the air.
 
 ## Rebuild the menus
 
@@ -16,6 +22,6 @@ The illustrations ship with the game. Playing and rebuilding require no image ge
 
 ## Rebuild the opening encounters
 
-Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the runtime robot parts. It uses the existing level HTML as a template. A change to the platform layout, boss roster or figure library requires a full level export.
+Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the robot parts, upper routes and matching movement code. It uses the existing level HTML as a template. A change to the baked floor layout, boss roster or figure library requires a full level export.
 
-Use `node build-gameplay.mjs ../mojulo --check` to check for drift without writing. Add `--simulate` to play all four pilot and mode combinations with Mojulo's side-map bot. The check requires a Drake defeat with lives left and a clear first charge. The bot exercises the common traversal route and basic attacks. It does not optimize the full-power abilities.
+Use `node build-gameplay.mjs ../mojulo --check` to check for drift without writing. Add `--simulate` to play all four pilot and mode combinations with Mojulo's side-map bot. The check requires a Drake defeat with lives left and a clear first charge. Separate movement checks visit each of the three upper routes with all four configurations without enemies. The bot exercises the common traversal route and basic attacks. It does not optimize the full-power abilities.

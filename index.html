@@ -367,6 +367,7 @@
 .mana-root .mana-map-shape[data-kind=building]{background:var(--mana-mid)}
 .mana-root .mana-map-shape[data-kind=lot]{background:color-mix(in srgb,var(--mana-soft) 55%,var(--mana-paper))}
 .mana-root .mana-map-shape[data-kind=turf]{background:color-mix(in srgb,var(--tint,var(--mana-accent)) 34%,transparent);outline:1px solid color-mix(in srgb,var(--tint,var(--mana-accent)) 70%,transparent);outline-offset:-1px;pointer-events:none}
+.mana-root .mana-map-shape[data-kind=route]{background:var(--mana-accent);border-radius:calc(2 * var(--mana-du));box-shadow:0 0 0 1px color-mix(in srgb,var(--mana-panel) 70%,transparent)}
 .mana-root .mana-map-shape[data-kind=park]{background:color-mix(in srgb,var(--mana-accent2) 38%,var(--mana-wash))}
 .mana-root .mana-map-shape[data-kind=water]{background:color-mix(in srgb,var(--mana-accent) 34%,var(--mana-wash))}
 .mana-root .mana-map-shape[data-tall=yes]{background:color-mix(in srgb,var(--mana-ink) 45%,var(--mana-soft))}
@@ -871,7 +872,252 @@
 .mana-root :is([data-icon=ball],[data-icon=gumball]){--mana-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-1 -1 26 26'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8.7 6.3a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z' fill-rule='evenodd' stroke='currentColor' stroke-linejoin='round' stroke-linecap='round' stroke-width='1.4'/%3E%3C/svg%3E")}
 #pauseBtn{visibility:hidden!important}
 #mana .mana-image:not([data-ratio=backdrop]){display:none}#mana .mana-image .mana-caption{display:none}#mana .mana-image[data-ratio=backdrop]{background-image:none!important}
+.mana-root .mana-thumb{width:clamp(46px,8cqw,144px);height:clamp(32px,7cqh,88px);object-fit:cover;pointer-events:none;flex:none}
+.mana-root .mana-scenery{position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--mana-panel)}
+.mana-root .mana-paint{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mana-root .mana-scenery::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--mana-panel) 63%,transparent)}
+.mana-root .mana-screen[data-illustrated=loading]>.mana-scenery::after{background:linear-gradient(180deg,transparent 24%,color-mix(in srgb,var(--mana-panel) 20%,transparent) 46%,var(--mana-panel) 100%)}
+.mana-root .mana-screen[data-illustrated=loading]{justify-content:flex-end;padding-bottom:max(8cqh,env(safe-area-inset-bottom))}
+.mana-root .mana-screen[data-illustrated=loading] .mana-text[data-role=title]{font-size:calc(clamp(1.6rem,5.2cqh,5rem) * var(--mana-text));letter-spacing:.02em}
+.mana-root .mana-screen[data-illustrated=loading] .mana-text[data-role=heading]{color:var(--mana-accent);letter-spacing:.18em}
+.mana-root .mana-screen[data-illustrated=loading]::after{background:none}
+.mana-root .mana-screen[data-illustrated] .mana-portrait>.mana-art[data-picture]{background:none;border:0;object-fit:contain}
+.mana-root .mana-screen[data-illustrated=loading]>.mana-stack{max-height:100%;overflow:auto}
+.mana-root .mana-screen[data-illustrated=loading] .mana-image,.mana-root .mana-screen[data-illustrated]>.mana-image[data-ratio=backdrop]{display:none}
+#mana .mana-screen .mana-image[data-painted=yes]:not([data-ratio=backdrop]){display:block;position:relative;overflow:hidden;padding:0;background:none}
+.mana-root .mana-image[data-painted]{overflow:hidden}
+.mana-root .mana-image[data-painted]>.mana-paint{position:absolute;inset:0}
+.mana-root .mana-icon[data-painted]{background:none;border:none}
+.mana-root .mana-icon>.mana-paint{object-fit:contain}
+
   #mana > .mana-root{left:calc((100vw - min(100vw, calc(100dvh * 2.37034074))) / 2);top:calc((100dvh - min(100dvh, calc(100vw / 1.7778))) / 2);right:auto;bottom:auto;width:min(100vw, calc(100dvh * 2.37034074));height:min(100dvh, calc(100vw / 1.7778))}
+  #stage{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none;background:var(--bg)}
+  #stage.on{display:block}
+  #stage .st-ground{position:absolute;inset:0;background:radial-gradient(ellipse 60% 75% at var(--st-gx) 62%,color-mix(in srgb,var(--accent) 26%,var(--bg)) 0%,var(--bg) 70%),linear-gradient(115deg,transparent 54%,color-mix(in srgb,var(--accent2) 14%,transparent) 54% 61%,transparent 61%);animation:st-fade .7s cubic-bezier(.2,.8,.2,1) 0ms both}
+  #stage .st-ground.pic{background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 90%,transparent) 0%,color-mix(in srgb,var(--bg) 55%,transparent) 45%,color-mix(in srgb,var(--bg) 25%,transparent) 100%),var(--st-pic) center/cover no-repeat}@media (max-aspect-ratio: 4/5){#stage .st-ground.pic{background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 92%,transparent) 0%,color-mix(in srgb,var(--bg) 40%,transparent) 50%,color-mix(in srgb,var(--bg) 60%,transparent) 100%),var(--st-pic) center/cover no-repeat}}
+  #stage .st-title{position:absolute;display:flex;align-items:center;z-index:1;margin:0;font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:.86;color:var(--ink);white-space:nowrap}
+  #stage .st-title .st-line{display:block}
+  #stage .st-title i{display:inline-block;font-style:normal;animation:st-rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--n) * 38ms)}
+  #stage .st-subj{position:absolute;z-index:2;animation:st-rise .7s cubic-bezier(.2,.8,.2,1) 360ms both}
+  #stage .st-subj img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+  #stage .st-subj[data-anchor=center] img{object-position:center center}
+  #stage{--st-gx:73%}
+  #stage .st-title{left:6%;top:20%;width:42%;height:27%;justify-content:flex-start;text-align:left}
+  #stage .st-subj[data-i="0"]{left:50%;top:4%;width:46%;height:96%}
+  body[data-screen=title] #mana .mana-screen>.mana-stack,body[data-screen=attract] #mana .mana-screen>.mana-stack{position:absolute;left:6%;top:52%;width:38%;height:38%;height:auto;max-width:none;align-items:flex-start;text-align:left}
+
+#stage .st-title[data-painted] > span {visibility:hidden}
+#stage .st-title[data-painted=front] {z-index:3}
+#stage .st-title[data-painted=behind-subject] {z-index:1}
+#stage .st-mark {position:absolute;inset:0;pointer-events:none}
+#stage .st-mark img {display:block;width:100%;height:100%;object-fit:contain}
+#stage .st-mark[data-effect=glow] {filter:drop-shadow(0 0 .45rem var(--accent))}
+@media (prefers-reduced-motion:no-preference) {
+  #stage .st-mark[data-enter=fade] {animation:st-fade .45s ease both}
+  #stage .st-mark[data-enter=impact] {animation:st-impact .52s cubic-bezier(.2,.8,.2,1) both}
+  #stage .st-mark[data-effect=sheen]::after {content:"";position:absolute;inset:0;mask:var(--mark) center/contain no-repeat;background:linear-gradient(112deg,transparent 40%,#ffffffb3 50%,transparent 60%) 100% 0/300% 100%;animation:st-polish 1.25s .55s both}
+}
+@keyframes st-impact {from{opacity:0;transform:scale(1.28)}70%{transform:scale(.97)}to{opacity:1;transform:none}}
+@keyframes st-polish {from{background-position:100% 0}to{background-position:0 0}}
+
+  #stage .st-title{font-family:Impact,"Arial Black",system-ui,sans-serif;font-weight:900;font-style:italic;letter-spacing:-.045em;line-height:1;text-shadow:0 .035em .09em var(--bg)}
+body[data-screen=title] #mana .mana-screen .mana-list[data-variant=menu]>.mana-row{font-family:Impact,"Arial Black",system-ui,sans-serif;font-weight:900;font-style:italic;padding-inline:1.55em 1.2em;letter-spacing:.045em;position:relative}
+body[data-screen=title] #mana .mana-screen .mana-list[data-variant=menu]>.mana-row[data-st=focus]{background:linear-gradient(105deg,var(--mana-accent) 0 92%,transparent 92%);box-shadow:none;outline:none;border-color:transparent;border-radius:0;color:var(--mana-panel);text-shadow:none}
+body[data-screen=title] #mana .mana-screen .mana-list[data-variant=menu]>.mana-row[data-st=focus]::before{content:"❯";position:absolute;inset:auto auto auto .35em;top:50%;transform:translateY(-50%);font:inherit;font-size:.8em;color:currentColor}
+body[data-screen=title] #mana .mana-screen>.mana-stack{max-height:38%;overflow:auto}body[data-screen=title] #mana .mana-screen .mana-list[data-variant=menu]{flex-shrink:0;max-width:100%}@media (max-aspect-ratio: 4/5){body[data-screen=title] #mana .mana-screen>.mana-stack{max-height:21%}}
+#stage .st-ground.pic{background:linear-gradient(90deg,color-mix(in srgb,var(--bg) var(--st-shade,76%),transparent) 0% 32%,transparent 68%),var(--st-pic) 70% 27%/cover no-repeat}
+@media (max-aspect-ratio: 4/5){#stage .st-ground.pic{background-image:linear-gradient(180deg,color-mix(in srgb,var(--bg) var(--st-shade,76%),transparent) 0% 14%,transparent 37% 51%,color-mix(in srgb,var(--bg) var(--st-shade,76%),transparent) 73%),var(--st-pic)}}
+  @media (max-aspect-ratio: 4/5){#stage{--st-gx:50%}#stage .st-title{left:6%;top:6%;width:88%;height:16%;justify-content:center;text-align:center}#stage .st-subj[data-i="0"]{left:10%;top:14%;width:80%;height:56%}body[data-screen=title] #mana .mana-screen>.mana-stack,body[data-screen=attract] #mana .mana-screen>.mana-stack{position:absolute;left:8%;top:73%;width:84%;height:21%;height:auto;max-width:none;align-items:center;text-align:center}}
+  body:is([data-screen=title],[data-screen=attract]) #mana .mana-screen [data-role=display]{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important}body:is([data-screen=title],[data-screen=attract]) #mana .mana-screen>.mana-image[data-ratio=backdrop]{display:none}body:is([data-screen=title],[data-screen=attract]) #mana .mana-screen::after,body:is([data-screen=title],[data-screen=attract]) #mana .mana-screen::before{background:none}body:is([data-screen=title],[data-screen=attract]) #mana .mana-screen>.mana-stack{background:none!important;padding:0!important;margin:0!important}body:is([data-screen=title],[data-screen=attract]) #mana .mana-screen>.mana-region:not(:has(.mana-text:not(:empty))){display:none}
+  #stage.loading{z-index:6}
+  #stage .st-load,#stage .st-mini{display:none}
+  #stage.loading .st-load{position:absolute;left:max(16px,6vw);bottom:max(24px,9vh);z-index:4;display:flex;flex-direction:column;gap:10px;max-width:min(560px,70vw);animation:st-fade .5s ease both}
+  #stage.loading .st-mini{position:absolute;left:max(16px,4vw);top:max(16px,4vh);z-index:4;display:block;font-weight:900;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(14px,1.6vw,20px);color:var(--ink);animation:st-fade .5s ease .1s both}
+  #stage .st-place{font-size:clamp(22px,3.4vw,44px);font-weight:800;line-height:1.05;color:var(--ink)}
+  #stage .st-note{font-size:13px;color:color-mix(in srgb,var(--ink) 65%,transparent)}
+  #stage .st-bar{width:min(260px,60vw);height:3px;border-radius:2px;overflow:hidden;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+  #stage .st-bar i{display:block;height:100%;width:35%;background:var(--accent);animation:st-bar 1.2s ease-in-out infinite}
+  #stage.loading .st-title{opacity:0;transform:translateY(-4%) scale(.97);transition:opacity .45s ease,transform .6s ease}
+  #stage.leaving{opacity:0;transition:opacity .45s ease}
+  @keyframes st-bar{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+  @keyframes st-fade{from{opacity:0}}
+  @keyframes st-rise{from{opacity:0;transform:translateY(14%)}}
+  @keyframes st-slide{from{opacity:0;transform:translateX(calc(var(--st-dx,-1) * 8%))}}
+  @keyframes st-slam{from{opacity:0;transform:scale(1.25)}}
+  @keyframes st-wipe{from{clip-path:inset(0 100% 0 0)}}
+  @media (prefers-reduced-motion:reduce){#stage *,#stage .st-title i,#front .fx-col,#front .fx-menu button,#main .screen.st-start{animation:st-fade .25s ease both!important;animation-delay:0s!important}#stage .st-bar i{animation:none!important;width:100%;opacity:.6}}
+/* Shared Mana layout with the team's two suit colours. */
+#mana {
+  --crest:url(assets/ui/crest.webp);
+  --face:Arial,Helvetica,sans-serif;--heading:italic 900 clamp(26px,5cqh,64px)/1.02 var(--face);
+  --case:uppercase;--spacing:.035em;--shadow:0 .1em #0c1040;
+  --ink-ui:#fff;--signal:#ffe354;--trim:#659cff;--selected:#071337;
+  --paper:linear-gradient(115deg,#142f72f5,#090e38f7);--frame:2px solid var(--trim);
+  --edge:inset 0 2px #99ddff60,0 5px #040a30,0 0 22px #167dff4d;--curve:8px;
+  --wash:linear-gradient(110deg,#fff696,#ffbc38);
+  --meter:repeating-linear-gradient(90deg,transparent 0 14px,#0a1440 14px 17px),linear-gradient(90deg,#85f72c,#66e8ff,#d28aff);
+  --rule:linear-gradient(90deg,#8be952,#be89ff);
+}
+#mana .mana-screen[data-illustrated=screen]::after {background:none}
+#stage {--bg:#040b32;--ink:#fff}
+#stage .st-ground.pic {background-image:linear-gradient(90deg,#02081c55,transparent 53%),var(--st-pic)}
+body[data-screen=title] #mana .mana-screen .mana-row {font:italic 900 clamp(22px,4.5cqh,56px) Arial,sans-serif;text-transform:uppercase}
+#mana .mana-screen[data-key=pick] {
+  padding:4cqh 6cqw 9cqh;gap:1cqh;overflow:auto;
+  & .mana-scenery::after {background:linear-gradient(130deg,#08153af2,#1b0b4de6)}
+  &>.mana-title {font:800 clamp(12px,2cqh,22px) monospace;letter-spacing:.2em;color:#7adfff;text-transform:uppercase}
+  &>.mana-stack {gap:1.5cqh;min-height:0;flex:1}
+  & [data-role=title], & [data-role=display] {font:var(--heading);text-transform:uppercase;letter-spacing:.01em;text-shadow:0 3px #080b31}
+  & .mana-pips {color:#ffde59}
+  & .mana-each:empty {display:none}
+  & .mana-grid, & .mana-each:has(.mana-portrait) {display:grid;grid-template-columns:1fr 1fr;gap:2cqw;min-height:0;flex:1}
+  & :is(.mana-cell,.mana-window:has(.mana-portrait)) {
+    --suit:#aaff62;--base:#116462;
+    border:2px solid #7b92ce;border-radius:14px;min-width:0;min-height:0;opacity:1;
+    filter:none;padding:2cqh 1cqw;overflow:hidden;
+    background:repeating-linear-gradient(125deg,#fff0 0 22px,#ffffff08 22px 28px),linear-gradient(165deg,var(--base),#070e36 85%);
+  }
+  & :is([data-id=costar],.mana-window:has(img[src*="hero-1"])) {--suit:#e2acff;--base:#6132a9}
+  & :is(.mana-cell[data-st=focus],.mana-window:has(.mana-badge)) {
+    border-color:var(--suit);box-shadow:inset 0 0 0 3px var(--suit),inset 0 0 40px #79bbff59
+  }
+  & .mana-cell:not([data-st=focus]) .mana-art {filter:saturate(.7) brightness(.74);scale:.93}
+  & :is(.mana-cell,.mana-window:has(.mana-portrait))>.mana-stack {gap:1.3cqh;width:100%;height:100%;align-items:center;justify-content:center;text-align:center}
+  & .mana-portrait[data-size=xl] {flex:1;min-height:0;width:100%;height:auto;display:block;position:relative}
+  & .mana-portrait[data-size=xl] .mana-art {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;background:none;border:none;border-radius:0;aspect-ratio:auto}
+  & [data-role=display] {color:var(--suit);font-size:clamp(18px,min(4.5cqh,4.5cqw),54px)}
+  & [data-role=body] {font:600 clamp(12px,2.25cqh,24px)/1.25 Arial,sans-serif;white-space:normal}
+  & .mana-window[data-variant=popup] {width:min(86cqw,420px);padding:3cqh;border:3px solid var(--signal);background:var(--paper);border-radius:12px;box-shadow:0 0 0 100vmax #04093594}
+  & .mana-window .mana-layers {display:none}
+  & .mana-row {padding:.7em 1.5em;font:700 clamp(14px,2.8cqh,28px) Arial,sans-serif}
+  & .mana-row[data-st=focus] {background:var(--wash);color:#091541}
+  & .mana-row[data-st=focus] * {color:inherit;text-shadow:none}
+}
+@media(max-aspect-ratio:4/5) {
+  #mana > .mana-root {inset:0;width:100%;height:100dvh}
+  #stage .st-ground.pic {background:linear-gradient(#020a29 19%,transparent 28% 64%,#020a29 76%),var(--st-pic) 92% 50%/auto 54% no-repeat #020a29;background-position:center,92% 50%!important}
+  #mana .mana-screen[data-key=pick] {
+    & .mana-grid, & .mana-each:has(.mana-portrait) {grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:2cqh}
+    & [data-role=title] {font-size:clamp(20px,7cqw,36px)}
+    & .mana-pips {font-size:13px}
+    & [data-role=body] {font-size:14px}
+  }
+}
+
+/* Live Mana screens. Scope the treatment away from the opening and story slides. */
+#mana .mana-screen:is([data-key=levels],[data-key=options],[data-key=pause],[data-key=controls],[data-key=credits],[data-key=end],[data-key=result],[data-key=loading]) {
+  --mana-accent:var(--signal);
+  --mana-ink:var(--ink-ui);
+  color:var(--ink-ui);
+  font-family:var(--face);
+  & .mana-title {
+    display:flex;align-items:center;gap:.45em;background:none;padding:0;
+    font:var(--heading);letter-spacing:var(--spacing);text-transform:var(--case);
+    color:var(--ink-ui);text-shadow:var(--shadow);width:auto;
+  }
+  & .mana-title::before,  & >.mana-stack:has(>[data-role=display],>.mana-banner)::before {
+    content:"";position:static;translate:none;z-index:auto;opacity:1;display:block;flex:none;width:clamp(42px,9cqh,112px);aspect-ratio:1;
+    background:var(--crest,none) center/contain no-repeat;
+  }
+  & .mana-window:not([data-variant=ghost]), & >.mana-stack:has(>[data-role=display],>.mana-banner) {
+    background:var(--paper);border:var(--frame);box-shadow:var(--edge);
+    padding:clamp(14px,2.5cqh,36px);border-radius:var(--curve);
+  }
+  & .mana-window>.mana-layers {display:none}
+  & .mana-button,& .mana-toggle,& .mana-row {
+    color:var(--ink-ui);font-family:var(--face);font-weight:600;
+    font-size:clamp(15px,2.6cqh,30px);text-shadow:none;letter-spacing:var(--spacing);
+  }
+  & .mana-button {background:var(--paper);border:1px solid var(--trim);padding:.52em 1em;border-radius:var(--curve)}
+  & :is(.mana-row,.mana-button,.mana-toggle)[data-st=focus] {
+    color:var(--selected);background:var(--wash);box-shadow:inset 4px 0 var(--signal);
+  }
+  & .mana-toggle {padding:.75em}
+  & .mana-tabstrip {margin-bottom:1em}
+  & .mana-tablabel {letter-spacing:.12em;text-transform:uppercase;font:600 clamp(13px,2cqh,24px) var(--face)}
+  & .mana-key {border:1px solid var(--trim);background:var(--paper);color:var(--ink-ui)}
+  & .mana-legend {font-size:clamp(12px,1.8cqh,21px)}
+}
+#mana .mana-screen[data-key=levels] {
+  padding:4cqh 5cqw 9cqh;gap:2.2cqh;
+  &>.mana-title {border-bottom:1px solid var(--trim);padding-bottom:1.3cqh}
+  &>.mana-title::after {content:"";flex:1;height:7px;background:var(--rule)}
+  & .mana-split {grid-template-columns:36% minmax(0,1fr);gap:3cqw}
+  & .mana-window[data-variant=ghost] {padding:0;background:none;overflow:auto;border:none;box-shadow:none}
+  & .mana-list {counter-reset:entry;display:flex;flex-direction:column;gap:1cqh;max-height:100%;overflow:auto}
+  & .mana-list .mana-row {
+    counter-increment:entry;display:flex;align-items:center;gap:.7em;flex:none;
+    font-size:clamp(15px,2.65cqh,32px);line-height:1.12;padding:.48em .7em;
+    border:1px solid var(--trim);border-radius:var(--curve);min-height:9cqh;
+  }
+  & .mana-row:not([data-st=focus]) {background:var(--paper)}
+  & .mana-row[data-st=disabled] {opacity:.85}
+  & .mana-row[data-st=disabled] .mana-thumb {filter:grayscale(.72) brightness(.82)}
+  & .mana-list .mana-row::before {
+    position:static;content:counter(entry,decimal-leading-zero);transform:none;opacity:1;
+    font:600 .76em var(--face);color:var(--signal);background:none;animation:none;flex:none;
+  }
+  & .mana-thumb {width:clamp(48px,7cqw,160px);height:clamp(32px,7.2cqh,90px)}
+  & .mana-row .mana-text {white-space:normal;overflow-wrap:anywhere}
+  & .mana-window[data-variant=plain] {padding:1.5cqh;min-width:0;overflow:auto}
+  & .mana-window>.mana-stack {height:100%;gap:1.2cqh}
+  & .mana-image[data-painted] {flex:1;min-height:9cqh;width:100%;aspect-ratio:auto;border:1px solid var(--trim)}
+  & .mana-stack>.mana-text {padding:0 .4rem;background:none;text-shadow:none;flex:none}
+  & [data-role=title] {font:var(--heading);font-size:clamp(21px,4cqh,50px)}
+  & [data-role=body] {font-size:clamp(15px,2.3cqh,26px);line-height:1.3;padding-bottom:.3em}
+  & >.mana-button {align-self:flex-start;min-width:9em}
+}
+body #mana .mana-root[data-open=loading] .mana-screen[data-key=loading] {
+  padding:5cqw 6cqw 7cqh;
+  & .mana-loader {position:relative;padding-top:.4em}
+  /* During the first load the stage can still be marked as the title. */
+  & >.mana-stack {
+    position:relative;left:auto;top:auto;max-height:100%;align-items:stretch;text-align:left;
+    background:var(--paper)!important;padding:clamp(14px,2.3cqh,32px)!important;width:min(100%,660px);
+    border-left:4px solid var(--signal);gap:1cqh;box-shadow:var(--edge)}
+  & [data-role=heading] {display:flex;align-items:center;gap:.75em}
+  & [data-role=heading]::before {content:"";width:clamp(27px,5cqh,60px);aspect-ratio:1;background:var(--crest) center/contain no-repeat}
+  & [data-role=title] {font:var(--heading);font-size:clamp(22px,4.6cqh,58px);text-shadow:var(--shadow)}
+  & .mana-track {height:clamp(7px,1.25cqh,16px);border:1px solid var(--trim);background:var(--paper)}
+  & .mana-track i {background:var(--meter)}
+}
+#mana .mana-screen:is([data-key=options],[data-key=credits])>.mana-title {
+  padding:.22em .55em;background:var(--paper);border-bottom:2px solid var(--trim)
+}
+#mana .mana-screen[data-key=result] {
+  & .mana-banner {background:none;box-shadow:none;padding:0;text-align:center}
+  & .mana-banner [data-role=display] {font:var(--heading);font-size:clamp(24px,4.6cqh,50px);color:var(--ink-ui);text-shadow:none}
+  & .mana-list {min-width:min(65cqw,300px)}
+  & .mana-row {padding:.55em 1.25em}
+}
+#mana .mana-screen:is([data-key=pause],[data-key=controls]) {
+  & >.mana-window, & >.mana-region[data-at=right], & >.mana-title {
+    background:var(--paper);border:var(--frame);box-shadow:var(--edge);
+    padding:clamp(12px,2cqh,28px);border-radius:var(--curve);
+  }
+  & >.mana-window {max-height:64cqh;overflow:auto;width:min(70cqw,480px)}
+  & .mana-row {padding:.55em 1.4em}
+  & .mana-text[data-role=label] {font:700 clamp(16px,2.5cqh,28px) var(--face);color:var(--signal)}
+}
+@media(max-width:700px),(max-aspect-ratio:4/5) {
+  #mana .mana-screen[data-key=pause]>.mana-region[data-at=right] {
+    position:static;transform:none;translate:none;align-self:flex-start;
+    & .mana-each {flex-direction:row;gap:2em}
+  }
+  #mana .mana-screen[data-key=levels] {
+    padding:3cqh 4cqw 8cqh;gap:1.4cqh;
+    & .mana-split {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,auto) minmax(0,1fr);gap:2cqh}
+    & .mana-window[data-variant=ghost] {max-height:32cqh}
+    & .mana-list {gap:.45cqh}
+    & .mana-list .mana-row {font-size:clamp(14px,1.92cqh,21px);min-height:5.2cqh;padding:.28em .6em}
+    & .mana-thumb {width:13cqw;height:3.8cqh}
+    & .mana-stack>[data-role=title] {font-size:clamp(18px,2.6cqh,28px)}
+    & .mana-stack>[data-role=body] {font-size:14px}
+    & .mana-title {font-size:clamp(22px,4cqh,38px)}
+    & .mana-title::before {width:5.5cqh}
+    & >.mana-button {font-size:15px}
+  }
+}
 </style></head>
 <body>
 <main id="app"></main>
@@ -884,7 +1130,435 @@
 <details id="debug"><summary>debug</summary><div class="body" id="debugBody"></div></details>
 <div id="toast" role="status"></div>
 <script>
-const __manaUi = (function buildManaUi() {
+const __mojStage = (cfg => { const stage = (function playStageRuntime(cfg) {
+  const S = cfg.stage, root = document.createElement('div');
+  root.id = 'stage';
+  root.setAttribute('aria-hidden', 'true');
+  const ground = document.createElement('div');
+  ground.className = 'st-ground';
+  if (S.background) { ground.classList.add('pic'); ground.style.setProperty('--st-pic', 'url(' + JSON.stringify(S.background) + ')'); }
+  root.appendChild(ground);
+  const title = document.createElement('h2');
+  title.className = 'st-title';
+  const letters = S.motion.some((m) => m.part === 'title' && m.enter === 'letters');
+  const words = S.title.toUpperCase();
+  const split = (() => {
+    if (words.length < 14 || words.indexOf(' ') < 0) return [words];
+    let best = -1;
+    for (let i = 0; i < words.length; i++) if (words[i] === ' ' && (best < 0 || Math.abs(i - words.length / 2) < Math.abs(best - words.length / 2))) best = i;
+    return [words.slice(0, best), words.slice(best + 1)];
+  })();
+  let n = 0;
+  const inner = document.createElement('span');
+  for (const line of split) {
+    const L = document.createElement('span');
+    L.className = 'st-line';
+    if (letters) for (const ch of line) { const i = document.createElement('i'); i.textContent = ch === ' ' ? ' ' : ch; i.style.setProperty('--n', String(n++)); L.appendChild(i); }
+    else L.textContent = line;
+    inner.appendChild(L);
+  }
+  title.appendChild(inner);
+  root.appendChild(title);
+  // the loading screen's parts: the name small in a corner, the place, a note when it is slow, a thin bar
+  const mini = document.createElement('div');
+  mini.className = 'st-mini';
+  mini.textContent = S.title;
+  root.appendChild(mini);
+  const load = document.createElement('div');
+  load.className = 'st-load';
+  const placeEl = document.createElement('div'), noteEl = document.createElement('div'), bar = document.createElement('div');
+  placeEl.className = 'st-place'; noteEl.className = 'st-note'; bar.className = 'st-bar';
+  bar.appendChild(document.createElement('i'));
+  load.appendChild(placeEl); load.appendChild(bar); load.appendChild(noteEl);
+  root.appendChild(load);
+  S.plates.forEach((p, i) => {
+    if (!p) return;
+    const d = document.createElement('div');
+    d.className = 'st-subj';
+    d.dataset.i = String(i);
+    d.dataset.anchor = S.anchors[i] || 'bottom';
+    const img = document.createElement('img');
+    img.src = p.src; img.alt = ''; img.decoding = 'async';
+    d.appendChild(img);
+    root.appendChild(d);
+  });
+  document.body.insertBefore(root, document.body.firstChild);
+
+  // the name as large as its box holds: measured at 100px, scaled to the box's width and its height (a large title
+  // three quarters of what a huge one takes)
+  function fit() {
+    if (!root.classList.contains('on')) return;
+    const tall = !!(window.matchMedia && window.matchMedia('(max-aspect-ratio: 4/5)').matches), F = tall ? S.frames.tall : S.frames.wide;
+    const bw = (F.title.box[2] / 100) * window.innerWidth, bh = (F.title.box[3] / 100) * window.innerHeight;
+    inner.style.fontSize = '100px';
+    const w = inner.scrollWidth || 1, h = inner.scrollHeight || 1;
+    const k = Math.min(bw / w, bh / h) * (F.title.size === 'large' ? 0.75 : 1);
+    inner.style.fontSize = Math.max(18, Math.floor(100 * k)) + 'px';
+  }
+  window.addEventListener('resize', fit);
+  let shown = false;
+
+  // the live stage, booted once the pictures have shown (never for a reader who asks for less motion)
+  const lives = [];
+  let booted = false, raf = 0, last = 0, yaw = 0, aim = 0;
+  function bootLive() {
+    if (booted || !S.three) return;
+    booted = true;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // (webpackIgnore: these run in the exported page's browser, never in a bundle: `next build` must not resolve them)
+    Promise.all([import(/* webpackIgnore: true */ 'three'), import(/* webpackIgnore: true */ S.three.loader)]).then(([THREE, G]) => {
+      const loader = new G.GLTFLoader();
+      S.plates.forEach((p, i) => {
+        if (!p || !p.live) return;
+        const L = p.live, box = root.querySelector('.st-subj[data-i="' + i + '"]');
+        if (!box) return;
+        const canvas = document.createElement('canvas');
+        let renderer;
+        try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); } catch (e) { return; }
+        renderer.setClearColor(0x000000, 0);
+        const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(L.vfov, L.capture[0] / L.capture[1], 0.05, 200);
+        cam.position.set(L.pos[0], L.pos[1], L.pos[2]);
+        cam.lookAt(L.target[0], L.target[1], L.target[2]);
+        cam.setViewOffset(L.capture[0], L.capture[1], L.crop[0], L.crop[1], L.crop[2], L.crop[3]);
+        // the subject turns about its own middle: a pivot at the camera's target, the model set back from it
+        const pivot = new THREE.Group();
+        pivot.position.set(L.target[0], 0, L.target[2]);
+        scene.add(pivot);
+        const it = { box, canvas, renderer, scene, cam, pivot, mixer: null, ready: false, crop: L.crop };
+        loader.load(L.glb, (gltf) => {
+          const model = gltf.scene;
+          model.position.set(-L.target[0], 0, -L.target[2]);
+          if (S.treatment === 'silhouette') {
+            const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim() || '#ffffff';
+            model.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: new THREE.Color(ink) }); });
+          }
+          pivot.add(model);
+          if (gltf.animations.length) {
+            it.mixer = new THREE.AnimationMixer(model);
+            const body = gltf.animations.find((a) => !/^face:/.test(a.name) && (!L.clip || a.name.split(':').pop() === L.clip)) || gltf.animations.find((a) => !/^face:/.test(a.name));
+            const face = gltf.animations.find((a) => /^face:/.test(a.name));
+            for (const a of [body, face]) if (a) it.mixer.clipAction(a).play();
+            it.mixer.setTime(L.t);
+          }
+          size(it);
+          renderer.render(scene, cam);
+          box.appendChild(canvas);
+          requestAnimationFrame(() => {
+            canvas.classList.add('on');
+            const img = box.querySelector('img');
+            if (img) img.classList.add('gone');
+            it.ready = true;
+            if (shown) loop();
+          });
+        }, undefined, () => { renderer.dispose(); });
+        lives.push(it);
+      });
+    }).catch(() => { /* no three, no WebGL: the pictures stay */ });
+  }
+  // the canvas drawn at the size it is shown (the crop's shape, contained in its box), at the screen's density
+  function size(it) {
+    const r = it.box.getBoundingClientRect(), k = Math.min(r.width / it.crop[2], r.height / it.crop[3]) || 1;
+    it.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    it.renderer.setSize(Math.max(1, Math.round(it.crop[2] * k)), Math.max(1, Math.round(it.crop[3] * k)), false);
+  }
+  window.addEventListener('resize', () => { for (const it of lives) if (it.ready) size(it); });
+  window.addEventListener('pointermove', (e) => { aim = ((e.clientX / (window.innerWidth || 1)) - 0.5) * 0.35; });
+  function loop() {
+    cancelAnimationFrame(raf);
+    last = performance.now();
+    const step = (now) => {
+      if (!shown) return;
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      yaw += (aim + Math.sin(now / 2600) * 0.06 - yaw) * Math.min(1, dt * 3);
+      for (const it of lives) {
+        if (!it.ready) continue;
+        if (it.mixer) it.mixer.update(dt);
+        it.pivot.rotation.y = yaw;
+        it.renderer.render(it.scene, it.cam);
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  // the first level warmed while the title is up: its page and the files it fetches, prefetched once the pictures have
+  // shown, never when the browser asks to save data
+  let warmed = false;
+  function warm() {
+    if (warmed || !S.warm) return;
+    warmed = true;
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+    for (const href of S.warm) {
+      const l = document.createElement('link');
+      l.rel = 'prefetch'; l.href = href;
+      document.head.appendChild(l);
+    }
+  }
+  let loadingNow = false, leaveT = 0;
+  function loading(place) {
+    clearTimeout(leaveT);
+    loadingNow = true;
+    placeEl.textContent = place || '';
+    noteEl.textContent = '';
+    root.classList.remove('leaving');
+    root.classList.add('on', 'loading');
+    return true;
+  }
+  function loaded() {
+    if (!loadingNow) return;
+    loadingNow = false;
+    root.classList.add('leaving');
+    leaveT = setTimeout(() => { root.classList.remove('loading', 'leaving'); if (!shown) root.classList.remove('on'); }, 480);
+  }
+
+  return {
+    loading,
+    loaded,
+    slow(words) { if (loadingNow) noteEl.textContent = words || ''; },
+    isLoading: () => loadingNow,
+    show(on) {
+      if (on) { clearTimeout(leaveT); loadingNow = false; root.classList.remove('loading', 'leaving'); }
+      if (on === shown) return;
+      shown = on;
+      root.classList.toggle('on', on);
+      if (!on) { cancelAnimationFrame(raf); return; }
+      // (on a timer, not when idle: a live stage draws every frame, and a prefetch is the browser's lowest priority anyway)
+      if (!warmed && S.warm) setTimeout(warm, 1200);
+      if (!booted && S.three) setTimeout(bootLive, 700);
+      else if (lives.some((it) => it.ready)) loop();
+      // the entrance again: the animations restarted by taking them off for one frame
+      root.style.animation = 'none';
+      for (const e of root.querySelectorAll('*')) e.style.animation = 'none';
+      void root.offsetWidth;
+      root.style.animation = '';
+      for (const e of root.querySelectorAll('*')) e.style.animation = '';
+      fit();
+    },
+  };
+})(cfg); (function shadePicture(src, x, y) {
+  const ground = document.querySelector('#stage .st-ground.pic');
+  if (!ground) return;
+  const image = new Image(), canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 32;
+  function sample() {
+    const w = innerWidth, h = innerHeight, tall = w <= h * .8;
+    const scale = Math.max(w / image.width, h / image.height);
+    const dw = image.width * scale, dh = image.height * scale;
+    const left = Math.max(w - dw, Math.min(0, w * (tall ? .55 : x) - x * dw));
+    const top = Math.max(h - dh, Math.min(0, h * .45 - y * dh));
+    ground.style.backgroundPosition = 'center,' + left + 'px ' + top + 'px';
+    try {
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.clearRect(0, 0, 32, 32);
+      ctx.drawImage(image, left * 32 / w, top * 32 / h, dw * 32 / w, dh * 32 / h);
+      const pixels = ctx.getImageData(0, 0, 32, 32).data;
+      const ink = getComputedStyle(document.querySelector('#stage .st-title')).color.match(/\d+/g).map(Number);
+      const darkInk = .21 * ink[0] + .72 * ink[1] + .07 * ink[2] < 128;
+      const light = [];
+      for (let i = 0; i < pixels.length; i += 4) {
+        const col = (i / 4) % 32, row = Math.floor(i / 128);
+        if (tall ? row < 8 || row >= 23 : x < .5 ? col >= 17 : col < 15) {
+          const value = (pixels[i] * .21 + pixels[i + 1] * .72 + pixels[i + 2] * .07) / 255;
+          light.push(darkInk ? 1 - value : value);
+        }
+      }
+      light.sort((a, b) => a - b);
+      const risk = light[Math.floor(light.length * .9)];
+      ground.style.setProperty('--st-shade', Math.round(26 + 64 * risk) + '%');
+    } catch { ground.style.removeProperty('--st-shade'); }
+  }
+  image.onload = () => { sample(); window.addEventListener('resize', sample); };
+  image.src = src;
+})(cfg.stage.background, 0.7, 0.27); (function installTitleArt(cfg, mana) {
+  const S = cfg.stage, art = S.titleArt;
+  const title = document.querySelector('#stage .st-title'), text = title.firstElementChild;
+  const mini = document.querySelector('#stage .st-mini');
+  const tables = cfg.mana?.spec.languages || {};
+  let active, words, name, pending;
+  function select(code) {
+    if (active === code) return;
+    active = code;
+    const base = code.split('-')[0];
+    words = { ...tables[base], ...tables[code] };
+    name = words.gameTitle || S.title;
+    document.title = name;
+    title.lang = mini.lang = code;
+    text.dir = mini.dir = 'auto';
+    mini.textContent = text.textContent = name;
+    // The stage also fits on show and resize. Refit in place when the
+    // language changes while the stage is already visible.
+    if (title.clientWidth && title.clientHeight) {
+      text.style.fontSize = '100px';
+      const scale = Math.min(title.clientWidth / (text.scrollWidth || 1), title.clientHeight / (text.scrollHeight || 1));
+      text.style.fontSize = Math.max(1, Math.floor(100 * scale)) + 'px';
+    }
+    title.removeAttribute('data-painted');
+    title.querySelector('.st-mark')?.remove();
+    pending = null;
+    // Never use an unrelated language's logo. A regional title with
+    // different wording also needs its own image.
+    const src = art.locales[code] || (name === (tables[base]?.gameTitle || S.title) && art.locales[base]);
+    if (!src) return;
+    const img = pending = new Image();
+    img.alt = '';
+    img.onload = () => {
+      if (pending !== img) return;
+      const mark = document.createElement('div');
+      mark.className = 'st-mark';
+      mark.dataset.enter = art.entrance || 'fade';
+      mark.dataset.effect = art.effect || 'none';
+      mark.style.setProperty('--mark', 'url(' + JSON.stringify(src) + ')');
+      mark.appendChild(img);
+      title.dataset.painted = art.depth || (S.behind ? 'behind-subject' : 'front');
+      title.appendChild(mark);
+    };
+    img.src = src;
+  }
+  if (!mana || !cfg.mana) { select('en'); return; }
+
+  // The shell's sound adapter also decorates this host. Keep its handlers,
+  // and use the runtime's resolved locale (including restored preferences).
+  const run = mana.runtime, mount = mana.mount;
+  let view;
+  mana.mount = (el, rt, options) => {
+    mana.mount = mount;
+    view = mount(el, rt, options);
+    return view;
+  };
+  mana.runtime = (spec, host) => {
+    mana.runtime = run;
+    const rt = run(spec, { ...host,
+      read(path) {
+        const value = host.read(path);
+        if (path === 'ui.title') return name || value;
+        if (path === 'ui.press') return words?.titlePress || value;
+        if (path === 'ui.menu' && Array.isArray(value)) return value.map((row) => {
+          const key = 'title' + row.label.split(' ').map((s) => s.charAt(0).toUpperCase() + s.slice(1)).join('');
+          return words?.[key] ? { ...row, label: words[key] } : row;
+        });
+        return value;
+      },
+      act(e, from) {
+        if (e.emit === 'language') select(e.to);
+        host.act(e, from);
+      },
+    });
+    select(rt.state().language);
+    const language = rt.language;
+    rt.language = (code) => {
+      language(code);
+      select(rt.state().language);
+      rt.tick();
+      view?.paint();
+    };
+    return rt;
+  };
+})(cfg, typeof __manaUi === 'undefined' ? null : __manaUi); const load = stage.loading; stage.loading = place => __manaArt.hasLoading?.() ? false : load(place); return stage; });
+const __manaArt = {};
+const __manaUi = (function withArtwork(ui, art, context = {}) {
+  const resolve = (failed, code, ...keys) => {
+    for (const key of keys) {
+      const a = art[key];
+      if (!a) continue;
+      for (const src of [a.locales?.[code], a.locales?.[code.split('-')[0]], a.image]) {
+        if (typeof src === 'string' && src && !failed.has(src)) return { src, focus: a.focus || [.5, .5] };
+      }
+    }
+  };
+  const runtime = (spec, host = {}) => {
+    let rt;
+    const word = (key, fallback) => {
+      const code = rt?.state().language || spec.language || 'en';
+      return spec.languages?.[code]?.[key] || spec.languages?.[code.split('-')[0]]?.[key] || fallback;
+    };
+    rt = ui.runtime(spec, { ...host, read(path) {
+      const value = host.read?.(path);
+      if (path === 'ui.load.place') {
+        const level = context.current?.();
+        if (level && level.title === value) return word('level.' + level.ref, value);
+      }
+      if (path === 'ui.levelsTitle') return word('levels', value);
+      if (path === 'ui.optionsTitle') return word('options', value);
+      if (path === 'ui.menu' && Array.isArray(value)) return value.map(row => ({
+        ...row, label: row.then?.emit === 'levels' ? word('levels', row.label) : row.label,
+      }));
+      if (path === 'ui.levels' && Array.isArray(value)) return value.map(row => ({
+        ...row, name: word('level.' + row.id, row.name),
+        about: row.about || word('about.' + row.id, row.about),
+      }));
+      return value;
+    } });
+    const nativeTree = rt.tree, failed = new Set();
+    const get = (...keys) => resolve(failed, rt.state().language, ...keys);
+    const loading = () => {
+      const level = context.current?.();
+      return (level && get('loading.' + level.ref)) || get('loading', 'screen.loading');
+    };
+    context.hasLoading = () => !!loading();
+    function image(a, cls, alt = '') {
+      const [x, y] = a.focus;
+      return ['img', { class: cls, src: a.src, alt, 'data-picture': 'yes', style: 'object-position:' + (x * 100) + '% ' + (y * 100) + '%' }];
+    }
+    function paint(node, screen) {
+      if (!Array.isArray(node)) return node;
+      const [tag, attrs, ...children] = node;
+      const cls = attrs?.class;
+      if (cls === 'mana-screen') screen = attrs['data-key'];
+      const parts = children.map(child => paint(child, screen));
+      let a;
+      if (cls === 'mana-screen') {
+        const isLoad = screen === 'loading' || spec.screens?.[screen]?.use === 'loading-screen';
+        a = isLoad ? loading() : get('screen.' + screen);
+        if (a) return [tag, { ...attrs, 'data-illustrated': isLoad ? 'loading' : 'screen' }, ...parts,
+          ['div', { class: 'mana-scenery', 'aria-hidden': 'true' }, image(a, 'mana-paint')]];
+      }
+      // Only opt in to row art with an explicit preview. Keep the live row,
+      // its disabled state and its input key, including on a failed download.
+      if (screen === 'levels' && cls === 'mana-row' && attrs['data-id']) {
+        a = get('preview.' + attrs['data-id']);
+        if (a) return [tag, { ...attrs, 'data-thumbnail': 'yes' }, image(a, 'mana-thumb'), ...parts];
+      }
+      if (cls === 'mana-image') {
+        const label = children[0]?.[2] || '';
+        const level = screen === 'levels' && context.preview?.(label);
+        a = level ? get('preview.' + level.ref, 'loading.' + level.ref, 'image.' + label) : get('image.' + label);
+        if (a) return [tag, { ...attrs, 'data-painted': 'yes' }, image(a, 'mana-paint', level ? word('level.' + level.ref, level.title) : label)];
+      }
+      if (cls === 'mana-portrait') {
+        const src = children[0]?.[1]?.src;
+        const name = children[1]?.[2] || children[0]?.[1]?.alt;
+        if (src && !src.startsWith('art:')) return node;
+        const key = src ? src.slice(4) : name;
+        a = key && get('portrait.' + key);
+        if (a) return [tag, attrs, image(a, 'mana-art', name || key), ...parts.slice(1)];
+        if (src) return [tag, attrs, ['span', { class: 'mana-ph' }, (name || key).slice(0, 2)], ...parts.slice(1)];
+      }
+      if (cls === 'mana-icon' && attrs['data-icon']) {
+        a = get('icon.' + attrs['data-icon']);
+        if (a) return [tag, { ...attrs, 'data-icon': null, 'data-painted': 'yes' }, image(a, 'mana-paint', attrs.title || attrs['data-icon'])];
+      }
+      return [tag, attrs, ...parts];
+    }
+    rt.tree = () => paint(nativeTree());
+    rt.view = () => ui.toHtml(rt.tree());
+    rt.pictureFailed = src => failed.add(src);
+    return rt;
+  };
+  function mount(el, rt, opts) {
+    const view = ui.mount(el, rt, opts);
+    const language = rt.language;
+    rt.language = code => { language(code); rt.tick(); view.paint(); };
+    el.addEventListener('error', e => {
+      if (e.target.getAttribute?.('data-picture') !== 'yes') return;
+      rt.pictureFailed(e.target.getAttribute('src'));
+      view.paint();
+    }, true);
+    return view;
+  }
+  return { ...ui, runtime, mount };
+})((function buildManaUi() {
   const ROLES = ['display', 'title', 'heading', 'body', 'label', 'caption', 'numeral'];
   // how a display's words enter letter by letter (css.js lettersCss); none: whole, as they always were
   const LETTER_ENTRANCES = ['none', 'rise', 'slam', 'wipe', 'track'];
@@ -893,7 +1567,7 @@ const __manaUi = (function buildManaUi() {
   const AWARENESS = { unaware: '–', suspicious: '?', searching: '??', alert: '!', combat: '!!', fleeing: '»', down: '✕' };
   const MARKERS = { self: '▲', ally: '●', foe: '✕', goal: '★', item: '◆', poi: '○' };
   // a map's ground, by kind (a kind it does not know is land), and how its miniature is tilted (degrees: back, round)
-  const MAP_KINDS = ['land', 'road', 'walk', 'block', 'building', 'park', 'water', 'lot', 'turf'], MAP_TILT = [56, -32];
+  const MAP_KINDS = ['land', 'road', 'walk', 'block', 'building', 'park', 'water', 'lot', 'turf', 'route'], MAP_TILT = [56, -32];
   const PIP_SHAPES = { pip: ['●', '○'], heart: ['♥', '♡'], square: ['■', '□'], diamond: ['◆', '◇'], star: ['★', '☆'] };
   // a moment's weight: a number, or the words (the broadcast's tones, weightiest last)
   const WEIGHTS = { minor: 0, normal: 1, major: 2, decisive: 3 };
@@ -2378,7 +3052,7 @@ const __manaUi = (function buildManaUi() {
   }
 
   return { WORDS, COMPONENTS, COMPONENT_IDS, FRAME_WORDS, ROLES, REGIONS, AWARENESS, MARKERS, PIP_SHAPES, EFFECTS, ACTIONS, INPUTS, readNode, readSpec, runtime, toHtml, readPath, mount };
-})();
+})(), {"loading.gba-level-first-0":{"image":"assets/ui/skyway.webp","focus":[0.76,0.32]},"screen.pick":{"image":"assets/ui/skyway.webp"},"screen.result":{"image":"assets/ui/orbit.webp"}}, __manaArt);
 const __manaHostK = (function buildManaHost() {
   const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -2488,7 +3162,13 @@ const __manaPadLayout = (function padLayout(id) {
     if (/057e|nintendo|pro controller|joy-?con/i.test(s)) return 'nintendo';
     return 'xbox';
   });
-const __mojMana = (function playShellManaRuntime(cfg, api) {
+const __mojMana = (function artHost(run, context) {
+  return (cfg, api) => {
+    context.current = () => cfg.levels[api.pause.where()?.at - 1];
+    context.preview = ref => cfg.levels.find(level => level.ref === ref);
+    return run(cfg, api);
+  };
+})(function playShellManaRuntime(cfg, api) {
   const M = cfg.mana, UI = { ui: { title: api.title, version: '', settings: { sound: api.settings().sfxOn ? 1 : 0 }, load: { place: '', ready: false }, moments: [], pause: { title: 'paused', sub: '', controlsTitle: 'controls', items: [], rows: [], aside: null } } };
   // (whether a level is the player's now, asked of the shell each time it is read: the pause button's)
   Object.defineProperty(UI.ui, 'playing', { enumerable: true, get: () => !!api.playing() });
@@ -2605,13 +3285,17 @@ const __mojMana = (function playShellManaRuntime(cfg, api) {
     // untap: one pick of the turn, as the shell stands (what the pick-screen idiom reads)
     // (`fresh`: another pick than the one up, so the cursor starts at its first row)
     // (`focus`: the row to put the cursor on where the pick is drawn in place, a popup opened over the pick or closed)
-    pick(what, fresh, focus) { UI.ui.pick = what; api.app.textContent = ''; api.show('title'); if (up === 'pick' && !fresh) { if (focus >= 0) rt.focusAt(focus); view.paint(); } else { open('pick'); rt.focusAt(focus >= 0 ? focus : 0); view.paint(); } },
+    pick(what, fresh, focus) {
+      // Picks bypass drawScreen. Release the staged title's layout until
+      // drawScreen restores it on return, including when choosing a slot.
+      if (cfg.stage) document.body.dataset.screen = 'pick';
+      UI.ui.pick = what; api.app.textContent = ''; api.show('title'); if (up === 'pick' && !fresh) { if (focus >= 0) rt.focusAt(focus); view.paint(); } else { open('pick'); rt.focusAt(focus >= 0 ? focus : 0); view.paint(); } },
     // the pause over a held level, and off again; a moment over the play (a run's map cleared)
     pause() { fillPause(); open('pause'); },
     unpause() { if (up === 'pause' || up === 'controls') { hush(() => rt.close()); up = null; view.paint(); } },
     moment(text, sub) { UI.ui.moments = UI.ui.moments.concat([{ id: 'm' + UI.ui.moments.length, text: text, sub: sub || '', weight: 'major' }]); view.paint(); },
   };
-});
+}, __manaArt);
 const K = (function buildGameStoreKernel() {
   // bumped only when the shell↔level wire shape or the envelope shape changes incompatibly.
   const CONTRACT_VERSION = 1;
@@ -3263,12 +3947,15 @@ const __mojTurnK = (function buildTurnKernel() {
   function show(s) {
     screen = s;
     const playing = s === 'level';
-    frame.style.display = playing ? 'block' : 'none';
+    // (the level opened ahead, cfg.preload: its frame kept under the screens, drawn but unseen and untouched)
+    const held = !playing && !!pre && !pre.used;
+    frame.style.display = playing || held ? 'block' : 'none';
+    if (cfg.preload) { frame.style.opacity = held ? '0' : ''; frame.style.pointerEvents = held ? 'none' : ''; }
     pauseBtn.style.display = playing ? 'block' : 'none';
     app.style.display = playing ? 'none' : 'flex';
     if (front && s !== 'title') $('front').style.display = 'none';
     // (a screen of the shell's: the keys its own again, the level's frame gone)
-    if (!playing) { setPaused(false); frame.removeAttribute('src'); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
+    if (!playing) { setPaused(false); if (!held) frame.removeAttribute('src'); veil.style.display = 'none'; cutLevelSound(); try { window.focus(); } catch (e) { /* none */ } }
     if (STAGE) STAGE.show(!playing);
     renderDebug();
   }
@@ -3514,10 +4201,51 @@ const __mojTurnK = (function buildTurnKernel() {
   }
   // THE SCREENS' SCORE (music.menu): looped while a screen is up (the title, the menus, the results), stopped as a level
   // launches, held under a stinger; a browser lets it start once the player has pressed something, so a press tries again
+  // THE LEVEL OPENED AHEAD (cfg.preload, export_game): the warm list's level opened in the frame as the screens come up,
+  // unseen, and held (MSG_HOLD) once it says it is ready, so its world is fetched, built and its shaders warmed while the
+  // title is up; the title says how far it is (#preTag) and its music begins when it is drawn (MSG_SHOWN). Launched, the
+  // frame is revealed and given its init; another level launched first, it is let go. Never when the browser asks to save
+  // data; a level that never says it is drawn frees the music after PRE_CAP
+  const PRE_CAP = 90000;
+  let pre = (() => {
+    if (!cfg.preload || !cfg.warm) return null;
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return null;
+    const lv = LEVELS.find((l) => l.src === cfg.warm[0]);
+    return lv ? { lv, src: null, ready: false, shown: false, used: false, pc: 0, step: '', controls: null, cap: 0 } : null;
+  })();
+  const preTag = (t) => { const e = $('preTag'); if (e) { e.textContent = t; e.style.display = t ? 'block' : 'none'; } };
+  function preOpen() {
+    if (!pre || pre.used || pre.src || screen === 'level') return;
+    pre.src = WARDROBE ? inSkin(pre.lv.src) : pre.lv.src;
+    frame.style.display = 'block'; frame.style.opacity = '0'; frame.style.pointerEvents = 'none';
+    frame.src = pre.src;
+    preTag('loading the game');
+    pre.cap = setTimeout(() => { if (pre && !pre.used && !pre.shown) { pre.shown = true; preTag(''); screensPlay(); } }, PRE_CAP);
+  }
+  // (what the held level says before it is launched: its ready answered with a hold, its loading said on the title, its
+  // first steady frame the music's cue)
+  function preHeard(d) {
+    if (d.moj === W.ready) { pre.ready = true; post({ moj: W.hold }); return; }
+    if (W.loading && d.moj === W.loading) { if (typeof d.progress === 'number') pre.pc = Math.max(0, Math.min(100, d.progress)); pre.step = typeof d.step === 'string' ? d.step : ''; if (!pre.shown) preTag('loading the game · ' + Math.round(pre.pc) + '%'); return; }
+    if (d.moj === W.controls) { pre.controls = Array.isArray(d.rows) && d.rows.length ? d.rows : null; return; }
+    if (d.moj === W.shown) { pre.shown = true; clearTimeout(pre.cap); preTag('ready'); setTimeout(() => { if (pre && !pre.used) preTag(''); }, 2500); screensPlay(); }
+  }
+  // (launched: the held level revealed, given its init, its veil lifted at once where it was drawn already)
+  function preUse() {
+    pre.used = true; clearTimeout(pre.cap); preTag('');
+    frame.style.opacity = ''; frame.style.pointerEvents = '';
+    if (pre.controls) ctlRows = pre.controls;
+    if (pre.ready) { post({ moj: W.init, contractVersion: W.version, params: session.params, seed: session.seed, theme: cfg.theme }); pushPrefs(); }
+    try { const lw = frame.contentWindow; if (settings.sfxOn && lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* none */ }
+    if (pre.shown) { clearTimeout(veilHint); shownNow(); return; }
+    if (pre.pc) { session.loads = true; clearTimeout(veilHint); if (MANA) MANA.progress(pre.pc, pre.step); }
+  }
   const SCREENS = cfg.screens || null;
   let screensEl = null, onScreens = false, screensSrc = null, screensWant = 0;
   function screensPlay() {
     if (!SCREENS || !onScreens || !settings.sfxOn || stingerOn()) return;
+    if (pre && !pre.used && !pre.shown) return;   // (the level opened ahead not yet ready: the music is its signal)
     const c = audioCtx();
     if (c) {
       if (screensSrc) return;
@@ -3585,15 +4313,19 @@ const __mojTurnK = (function buildTurnKernel() {
     clearTimeout(veilHint);
     veilHint = setTimeout(() => { $('veilText').textContent = lv.title + ' · being built for the first time: a big map can take a few minutes'; if (STAGE) STAGE.slow('being built for the first time: a big map can take a few minutes'); if (MANA) MANA.progress(null, 'opening the level: a big one takes a minute or two'); }, 8000);
     veilCap = setTimeout(() => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); }, 600000);
-    frame.src = WARDROBE ? inSkin(lv.src) : lv.src;
+    const src = WARDROBE ? inSkin(lv.src) : lv.src;
+    if (pre && !pre.used && pre.src === src) { preUse(); return; }
+    if (pre && !pre.used) { pre.used = true; clearTimeout(pre.cap); preTag(''); }   // (another level first: the one opened ahead let go)
+    frame.src = src;
   }
+  function shownNow() { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); if (!paused) focusLevel(); }
   function post(msg) { try { if (frame.contentWindow) frame.contentWindow.postMessage(msg, '*'); } catch (e) { /* opaque frame */ } }
   const pushPrefs = () => {
     if (SCREENS) { if (settings.sfxOn) screensPlay(); else screensStop(); }
     post({ moj: W.audio, on: settings.sfxOn, volume: 1 });
     post({ moj: W.gamepad, on: true, deadZone: 0.15, lookScale: 18, invertY: false });
   };
-  frame.addEventListener('load', pushPrefs);
+  frame.addEventListener('load', () => { if (pre && !pre.used) return; pushPrefs(); });
   // (the level's veil lifted: the shell's own, mana-ui's loading screen, a staged game's stage)
   const lift = () => { veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); };
   // (a level that says how its load goes, MSG_LOADING: its veil held while news comes, LOAD_QUIET after the last)
@@ -3602,13 +4334,14 @@ const __mojTurnK = (function buildTurnKernel() {
 
   window.addEventListener('message', (e) => {
     const d = e.data;
+    if (d && pre && !pre.used && pre.src && e.source === frame.contentWindow) { preHeard(d); return; }
     if (!d || !session || e.source !== frame.contentWindow) return;
     if (d.moj === W.seats) { seatList = Array.isArray(d.seats) ? d.seats : []; if (paused) renderPause(); return; }
     if (d.moj === W.controls) { ctlRows = Array.isArray(d.rows) && d.rows.length ? d.rows : null; if (paused && !(MANA && screen === 'level')) renderPause(); return; }
     // the menu asked for from inside the level (Esc there, or the captured mouse let go by it): the pause opens
     if (d.moj === W.menu) { if (!paused && screen === 'level') setPaused(true); return; }
     // the level's first frame drawn: the veil lifts (a level from before game-shown lifts it a moment after it is ready)
-    if (d.moj === W.shown) { clearTimeout(veilCap); veil.style.display = 'none'; if (MANA) MANA.loaded(); if (STAGE) STAGE.loaded(); crossDone(); if (session && !session.t0) session.t0 = performance.now(); turnReady(); signal('shown'); if (!paused) focusLevel(); return; }
+    if (d.moj === W.shown) { shownNow(); return; }
     // the scene the flow staged here has ended (or the level had none, or it never started): the flow goes on, the page
     // kept when the cinematic hands its stage on to the level
     if (d.moj === W.sceneEnd) { if (turn && turn.s.phase === 'main' && turn.s.sub === 'start' && d.scene === turn.s.trigger.scene) { turnSceneEnd(); return; } const cs = FLOW.steps[at.step]; if (cs && (cs.kind === 'cinematic' || cs.kind === 'cutscene') && d.scene === cs.scene) go('next', { keepPage: !!cs.keep }); return; }
@@ -3762,10 +4495,10 @@ const __mojTurnK = (function buildTurnKernel() {
   // THE LEVEL'S SOUND unlocked inside the player's own gesture: their keys and taps land on this page, not the level's
   // frame, and a host that delegates no autoplay (a claude.ai artifact's frame, a phone's browser) lets the level's
   // audio start only within one; the level's page is this page's own, so its unlock is called here (audio.js
-  // __mojAudioUnlock). Sound off, or no level up, nothing
+  // __mojAudioUnlock). Sound off, or no level up, nothing; a level held behind the title is unlocked by Start (preUse)
   // (and the level given the keys inside that gesture, where a host refuses a focus given outside one: from then on its
   // own key presses, the gesture a level of another origin starts its own sound by, and its controls)
-  const levelSound = () => { if (screen === 'level' && !paused && document.activeElement !== frame) focusLevel(); if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
+  const levelSound = () => { if (pre && !pre.used) return; if (screen === 'level' && !paused && document.activeElement !== frame) focusLevel(); if (!settings.sfxOn) return; try { const lw = frame.contentWindow; if (lw && typeof lw.__mojAudioUnlock === 'function') lw.__mojAudioUnlock(); } catch (e) { /* another origin's frame: its own presses unlock it */ } };
   for (const ev of ['keydown', 'pointerdown', 'touchend']) window.addEventListener(ev, levelSound, true);
   // Esc on the shell's own page (the level's frame not in focus) opens the pause over a level; with the pause up, Esc
   // is the menu's own back (mana-ui's, which resumes), or closes the shell's panel
@@ -3884,6 +4617,17 @@ const __mojTurnK = (function buildTurnKernel() {
     app.textContent = '';
     app.appendChild(el('div', { cls: 'screen center' }, kids));
   }
+
+  // ---- the ramp (cfg.warm, export_game): once the screens have had their start, the first level's files fetched whole,
+  // a few at a time, into the browser's cache; never when the browser asks to save data. A fetch, not a prefetch link:
+  // every browser keeps a fetched file for the page that asks for it next ----
+  if (pre) preOpen();
+  else if (cfg.warm) setTimeout(() => {
+    const c = navigator.connection;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
+    const q = cfg.warm.slice(), one = () => { const u = q.shift(); if (!u) return; fetch(u).then((r) => r.arrayBuffer()).catch(() => {}).then(one); };
+    for (let k = 0; k < 3; k++) one();
+  }, 1500);
 
   // ---- the stage (front-stage-page.js), when the export baked one: behind every screen but a level ----
   const STAGE = cfg.stage && typeof __mojStage === 'function' ? __mojStage(cfg) : null;
@@ -4235,6 +4979,16 @@ const __mojTurnK = (function buildTurnKernel() {
   const start = cfg.startLevel ? LEVELS.find((l) => l.ref === cfg.startLevel) : null;
   if (start) { const st = FK.levelStep(FLOW, start.ref); if (st) enter(st); else launch(start); }
   else enter(FK.startOf(FLOW, flowCtx({ level: null })));
-})({"manifest":{"kind":"game","title":"Galaxy Boy & Astro Girl","store":{"slices":[{"name":"hero","kind":"character","init":{"stats":{"hp":100,"power":10,"guard":5}}},{"name":"campaign","kind":"progression"}]},"levels":[{"title":"Demo Level","ref":"gba-level-first-0"}],"music":{"victory":"gba-cue-victory","defeat":"gba-cue-defeat","menu":"gba-cue-menu"},"theme":{"bg":"#f8ece1","panel":"#fff9f3","line":"#bbbbd4","ink":"#1e1e2b","accent":"#009e79","accent2":"#626a00"},"shell":"play","front":{"menu":["continue","play"]},"flow":{"start":"title","home":"title","steps":{"title":{"kind":"screen","screen":"title","on":{"continue":"$continue","play":"$first"}},"level":{"kind":"level","level":"$any","on":{"won":"result","lost":"result","left":"title"},"picks":[{"id":"pilot","ask":"Choose your hero","from":{"options":[{"id":"hero","name":"Galaxy Boy","about":"The arm cannon: tap to shoot, hold to charge.","art":"sk_fbi4wj67il"},{"id":"costar","name":"Astro Girl","about":"The saber: press to cut, again for the string.","art":"sk_yz2zpwci8e"}]}},{"id":"power","ask":"Select Mode","as":"popup","from":{"options":[{"id":"regular","name":"Regular"},{"id":"full","name":"Fully Powered"}]}}]},"result":{"kind":"screen","screen":"result","on":{"next":["$next","title"],"again":"$again","home":"title"}}}},"ui":{"theme":{"name":"Galaxy","tokens":{"ink":"#f4f6ff","panel":"#0a1440","line":"#46c8ff","accent":"#ffd84a","accent2":"#46c8ff","paper":"#121c55","wash":"#143a78","hp":"#ffd84a","xp":"#46c8ff","boss":"#ff4560","harm":"#ff4560"},"type":{"body":"mono","display":"mono","mono":"mono"},"frame":"rule","corner":"cut","plate":"gradient","material":"grid","backing":"none","focus":"bracket","motion":"snap","slant":"none","case":"upper","scale":"large","halo":"glow","transition":"fade","backdrop":"dim","crest":"tech","breakout":"none","stage":"starfield","overlay":"none","ornaments":["brackets","ticks"],"sounds":"chip","icons":"chunky","fills":"pattern","title":"track","from":"console"}},"screen":"screen","contractVersion":1},"levels":[{"ref":"gba-level-first-0","title":"Demo Level","gate":null,"src":"levels/gba-level-first-0.html","contract":{"levelRef":"gba-level-first-0","mechanics":[{"kind":"defeat-all","who":"boss-drake*","count":1,"label":"Drake","bar":{"of":"boss-drake","hp":750,"label":"Drake"}},{"kind":"lives","start":3,"falls":["side-fall"],"energy":{"max":28,"hit":4,"down":[0,0,-4000]},"continues":true}],"fall":"none","title":"Galaxy Boy & Astro Girl","name":"Demo Level","produces":{"events":[],"results":["success","fail","abort"]},"on":{"all:defeated":{"end":"success"},"giveup":{"end":"fail"}},"consumes":[],"audits":[],"presets":{"default":{}}}}],"theme":{"accent":"#009e79","accent2":"#626a00","ink":"#1e1e2b","bg":"#f8ece1","panel":"#fff9f3","line":"#bbbbd4"},"playtest":false,"startLevel":null,"stingers":{"victory":"assets/gba-cue-victory.wav","defeat":"assets/gba-cue-defeat.wav"},"screens":"assets/gba-cue-menu.wav","wire":{"version":1,"ready":"game-ready","init":"game-init","outcome":"game-outcome","audio":"game-audio","pause":"game-pause","controls":"game-controls","menu":"game-menu","gamepad":"game-gamepad","seats":"game-seats","shown":"game-shown","loading":"game-loading","cardDone":"game-card-done","sceneEnd":"game-scene-end"},"pauseButtons":[9],"front":{"art":null,"layout":"center","menu":["continue","play"],"credits":null,"end":{"text":"The end","credits":false}},"flow":{"start":"title","home":"title","steps":{"title":{"kind":"screen","screen":"title","on":{"continue":"$continue","play":"$first"}},"level":{"kind":"level","level":"$any","on":{"won":"result","lost":"result","left":"title"},"picks":[{"id":"pilot","ask":"Choose your hero","from":{"options":[{"id":"hero","name":"Galaxy Boy","about":"The arm cannon: tap to shoot, hold to charge.","art":"sk_fbi4wj67il"},{"id":"costar","name":"Astro Girl","about":"The saber: press to cut, again for the string.","art":"sk_yz2zpwci8e"}]}},{"id":"power","ask":"Select Mode","as":"popup","from":{"options":[{"id":"regular","name":"Regular"},{"id":"full","name":"Fully Powered"}]}}]},"result":{"kind":"screen","screen":"result","on":{"next":["$next","title"],"again":"$again","home":"title"}}}},"turns":{"level":{"picks":[{"id":"pilot","min":1,"max":1,"ask":"Choose your hero","from":{"options":[{"name":"Galaxy Boy","id":"hero","about":"The arm cannon: tap to shoot, hold to charge.","art":"assets/portraits/gba-galaxy-boy.png"},{"name":"Astro Girl","id":"costar","about":"The saber: press to cut, again for the string.","art":"assets/portraits/gba-astro-girl.png"}]}},{"id":"power","min":1,"max":1,"ask":"Select Mode","as":"popup","from":{"options":[{"name":"Regular","id":"regular"},{"name":"Fully Powered","id":"full"}]}}],"start":null,"end":null}},"mana":{"spec":{"screens":{"attract":{"use":"attract-screen","props":{"title":{"bind":"ui.title"},"prompt":{"bind":"ui.press"},"then":{"emit":"press"},"letters":"track"}},"title":{"use":"title-screen","props":{"title":{"bind":"ui.title"},"subtitle":{"bind":"ui.tagline"},"items":{"bind":"ui.menu"},"version":{"bind":"ui.version"},"letters":"track"}},"levels":{"use":"mode-select","props":{"title":{"bind":"ui.levelsTitle"},"modes":{"bind":"ui.levels"}}},"options":{"use":"options-screen","props":{"title":{"bind":"ui.optionsTitle"},"sections":[{"label":"Audio","fields":[{"kind":"toggle","label":"Sound","var":"ui.settings.sound"}]}]}},"credits":{"use":"screen","props":{"title":{"bind":"ui.title"},"place":"center"},"children":[{"use":"window","children":[{"use":"stack","children":[{"use":"each","props":{"rows":{"bind":"ui.credits"},"row":{"use":"stack","props":{"gap":"tight"},"children":[{"use":"text","props":{"value":{"item":"role"},"role":"label"}},{"use":"text","props":{"value":{"item":"names"}}}]}}},{"use":"button","props":{"label":{"word":"done"}},"on":{"accept":{"emit":"done"}}}]}]}]},"end":{"use":"screen","props":{"place":"center"},"children":[{"use":"stack","props":{"align":"center","gap":"loose"},"children":[{"use":"text","props":{"value":{"bind":"ui.endMark"},"role":"heading"}},{"use":"text","props":{"value":{"bind":"ui.endText"},"role":"display"}},{"use":"text","props":{"value":{"bind":"ui.title"},"role":"caption"}},{"use":"button","props":{"label":{"word":"continue"}},"on":{"accept":{"emit":"done"}}}]}]},"result":{"use":"results-screen","props":{"outcome":{"bind":"ui.result.outcome"},"stats":{"bind":"ui.result.stats"},"rank":{"bind":"ui.result.rank"},"items":{"bind":"ui.result.items"},"bare":{"bind":"ui.result.bare"}}},"pause":{"use":"pause-menu","props":{"title":{"bind":"ui.pause.title"},"sub":{"bind":"ui.pause.sub"},"items":{"bind":"ui.pause.items"},"aside":{"bind":"ui.pause.aside"}}},"controls":{"use":"screen","props":{"title":{"bind":"ui.pause.controlsTitle"},"layer":"modal","place":"left"},"children":[{"use":"window","props":{"variant":"ghost"},"children":[{"use":"stack","children":[{"use":"each","props":{"rows":{"bind":"ui.pause.rows"},"row":{"use":"stack","props":{"dir":"row","align":"center","gap":"normal"},"children":[{"use":"badge","props":{"value":{"item":"keys"},"variant":"strong"}},{"use":"text","props":{"value":{"item":"does"}}}]}}},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}]}]},"loading":{"use":"loading-screen","props":{"place":{"bind":"ui.load.place"},"progress":{"bind":"ui.load.progress"},"step":{"bind":"ui.load.step"},"ready":{"bind":"ui.load.ready"},"auto":true,"then":{"emit":"loaded"}}},"pick":{"use":"pick-screen","props":{"title":{"bind":"ui.pick.title"},"ask":{"bind":"ui.pick.ask"},"hint":{"bind":"ui.pick.hint"},"step":{"bind":"ui.pick.step"},"steps":{"bind":"ui.pick.steps"},"chosen":{"bind":"ui.pick.chosen"},"rows":{"bind":"ui.pick.rows"},"faces":{"bind":"ui.pick.faces"},"halves":{"bind":"ui.pick.halves"},"columns":{"bind":"ui.pick.columns"},"many":{"bind":"ui.pick.many"},"short":{"bind":"ui.pick.short"},"shortWhy":{"bind":"ui.pick.shortWhy"},"why":{"bind":"ui.pick.why"},"popup":{"bind":"ui.pick.popup"},"popupHint":{"bind":"ui.pick.popupHint"},"under":{"bind":"ui.pick.under"},"confirm":{"emit":"turn:confirm"}}}},"hud":{"use":"hud","children":[{"use":"region","props":{"at":"center","variant":"bare"},"children":[{"use":"moments","props":{"rows":{"bind":"ui.moments"},"as":"banner","hold":1.6,"read":0.6}}]},{"use":"region","props":{"at":"top-right","variant":"bare"},"when":{"bind":"ui.playing"},"children":[{"use":"button","props":{"label":"☰"},"on":{"accept":{"emit":"pause:open"}}}]}]},"defs":{"attract-screen":{"params":["title","prompt","then","letters"],"node":{"use":"screen","props":{"layer":"overlay","place":"center","press":"any"},"children":[{"use":"image","props":{"label":{"word":"keyArt"},"ratio":"backdrop"}},{"use":"stack","props":{"align":"center","gap":"loose"},"children":[{"use":"text","props":{"value":{"param":"title"},"role":"display","letters":{"param":"letters"}}},{"use":"button","props":{"label":{"param":"prompt"}},"on":{"accept":{"param":"then"}}}]}]}},"title-screen":{"params":["title","subtitle","items","version","letters","bare"],"node":{"use":"screen","props":{"layer":"overlay","place":"left"},"children":[{"use":"image","props":{"label":{"word":"keyArt"},"ratio":"backdrop"}},{"use":"stack","props":{"gap":"loose","align":"start"},"children":[{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"param":"title"},"role":"display","letters":{"param":"letters"}}},{"use":"text","props":{"value":{"param":"subtitle"},"role":"label"}}]},{"use":"window","props":{"variant":"ghost"},"unless":{"param":"bare"},"children":[{"use":"list","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}}}]},{"use":"list","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}},"when":{"param":"bare"}}]},{"use":"region","props":{"at":"bottom-left"},"children":[{"use":"window","props":{"variant":"ghost"},"children":[{"use":"text","props":{"value":{"param":"version"},"role":"caption"}}]}]}]}},"loading-screen":{"params":["place","progress","step","tips","tip","ready","error","auto","then","retry","quit","cancel"],"node":{"use":"screen","props":{"layer":"overlay","place":"full"},"children":[{"use":"stack","props":{"gap":"loose"},"children":[{"use":"image","props":{"label":{"word":"keyArtPlace"},"ratio":"banner"}},{"use":"stack","props":{"gap":"tight"},"children":[{"use":"text","props":{"value":{"word":"loading"},"role":"heading"}},{"use":"text","props":{"value":{"param":"place"},"role":"title"}}]},{"use":"loader","props":{"progress":{"param":"progress"},"step":{"param":"step"},"tips":{"param":"tips"},"tip":{"param":"tip"},"ready":{"param":"ready"},"error":{"param":"error"},"auto":{"param":"auto"}},"on":{"done":{"param":"then"}}},{"use":"stack","props":{"dir":"row","gap":"normal"},"unless":{"param":"error"},"children":[{"use":"stack","unless":{"param":"auto"},"children":[{"use":"button","props":{"label":{"word":"continue"}},"when":{"param":"ready"},"on":{"accept":{"param":"then"}}}]}]},{"use":"stack","props":{"dir":"row","gap":"normal"},"when":{"param":"error"},"children":[{"use":"button","props":{"label":{"word":"retry"}},"on":{"accept":{"param":"retry"}}},{"use":"button","props":{"label":{"word":"quitToTitle"}},"on":{"accept":{"param":"quit"}}}]}]}],"on":{"back":[{"param":"cancel"}]}}},"mode-select":{"params":["title","modes"],"node":{"use":"screen","props":{"title":{"param":"title"},"place":"full"},"children":[{"use":"split","children":[{"use":"window","props":{"title":{"word":"modes"}},"children":[{"use":"list","id":"modes","props":{"rows":{"param":"modes"},"row":{"use":"stack","props":{"dir":"row","align":"apart"},"children":[{"use":"text","props":{"value":{"item":"name"},"role":"heading"}},{"use":"badge","props":{"value":{"item":"players"}}}]}},"on":{"accept":{"item":"then"}}}]},{"use":"window","children":[{"use":"stack","children":[{"use":"image","props":{"label":{"pick":"modes.name"}}},{"use":"text","props":{"value":{"pick":"modes.name"},"role":"title"}},{"use":"text","props":{"value":{"pick":"modes.about"}}},{"use":"stat","props":{"label":{"word":"players"},"value":{"pick":"modes.players"}}}]}]}]},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}},"pick-screen":{"params":["title","ask","hint","step","steps","chosen","rows","faces","halves","columns","many","short","shortWhy","why","popup","popupHint","under","confirm"],"node":{"use":"screen","props":{"title":{"param":"title"},"place":"full"},"children":[{"use":"stack","props":{"gap":"loose"},"children":[{"use":"stack","props":{"dir":"row","align":"apart","fit":"wrap"},"children":[{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"param":"ask"},"role":"title"}},{"use":"text","props":{"value":{"param":"hint"},"role":"label"},"when":{"param":"hint"}}]},{"use":"pips","props":{"value":{"param":"step"},"max":{"param":"steps"},"label":{"word":"choices"}},"when":{"param":"steps"}}]},{"use":"each","props":{"dir":"row","rows":{"param":"chosen"},"row":{"use":"badge","props":{"value":{"format":"{label} · {value}"},"variant":"muted"}}}},{"use":"text","props":{"value":{"param":"why"},"role":"label","tone":"miss"},"when":{"param":"why"}},{"use":"each","when":{"param":"popup"},"props":{"dir":"row","rows":{"param":"under"},"row":{"use":"window","children":[{"use":"stack","props":{"align":"center","gap":"normal"},"children":[{"use":"portrait","props":{"name":{"item":"name"},"size":"xl","src":{"item":"art"},"caption":false},"when":{"item":"art"}},{"use":"text","props":{"value":{"item":"name"},"role":"display"}},{"use":"badge","props":{"value":{"item":"mark"},"variant":"strong"},"when":{"item":"mark"}}]}]}}},{"use":"grid","id":"rows","when":{"param":"halves"},"props":{"variant":"halves","cells":{"param":"rows"},"columns":2,"cell":{"use":"stack","props":{"align":"center","gap":"normal"},"children":[{"use":"portrait","props":{"name":{"item":"name"},"size":"xl","src":{"item":"art"},"caption":false}},{"use":"text","props":{"value":{"item":"name"},"role":"display"}},{"use":"text","props":{"value":{"item":"about"}},"when":{"item":"about"}}]}},"on":{"accept":{"item":"then"}}},{"use":"stack","unless":{"param":"popup"},"children":[{"use":"split","unless":{"param":"halves"},"props":{"ratio":"even"},"children":[{"use":"window","props":{"title":{"word":"choose"}},"children":[{"use":"list","id":"rows","unless":{"param":"faces"},"props":{"rows":{"param":"rows"},"row":{"use":"stack","props":{"dir":"row","align":"apart"},"children":[{"use":"stack","props":{"dir":"row","gap":"normal","align":"center"},"children":[{"use":"magazine","props":{"gun":{"item":"gun"},"rounds":0},"when":{"item":"gun"}},{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"item":"name"},"role":"heading"}},{"use":"text","props":{"value":{"item":"tag"},"role":"caption"},"when":{"item":"tag"}}]}]},{"use":"badge","props":{"value":{"item":"mark"},"variant":"strong"},"when":{"item":"mark"}}]}},"on":{"accept":{"item":"then"}}},{"use":"grid","id":"rows","when":{"param":"faces"},"props":{"cells":{"param":"rows"},"columns":{"param":"columns"},"cell":{"use":"stack","props":{"align":"center","gap":"tight"},"children":[{"use":"portrait","props":{"name":{"item":"name"},"size":"m"},"unless":{"item":"art"}},{"use":"portrait","props":{"name":{"item":"name"},"size":"l","src":{"item":"art"}},"when":{"item":"art"}},{"use":"badge","props":{"value":{"item":"mark"},"variant":"strong"},"when":{"item":"mark"}}]}},"on":{"accept":{"item":"then"}}}]},{"use":"window","children":[{"use":"stack","children":[{"use":"stack","unless":{"pick":"rows.art"},"children":[{"use":"portrait","props":{"name":{"pick":"rows.name"},"size":"l","caption":false},"when":{"param":"faces"},"unless":{"frame":"portrait"}}]},{"use":"text","props":{"value":{"pick":"rows.name"},"role":"title"}},{"use":"text","props":{"value":{"pick":"rows.tag"},"role":"label"},"when":{"pick":"rows.tag"}},{"use":"text","props":{"value":{"pick":"rows.about"}},"when":{"pick":"rows.about"}},{"use":"each","props":{"rows":{"pick":"rows.stats"},"row":{"use":"bar","props":{"label":{"item":"label"},"value":{"item":"value"},"max":{"item":"max"}}}},"when":{"pick":"rows.stats"},"unless":{"frame":"portrait"}}]}]}]}]},{"use":"stack","props":{"dir":"row"},"unless":{"param":"popup"},"children":[{"use":"button","props":{"label":{"word":"continue"},"disabled":{"param":"short"},"why":{"param":"shortWhy"}},"when":{"param":"many"},"on":{"accept":{"param":"confirm"}}},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}]},{"use":"window","props":{"variant":"popup"},"when":{"param":"popup"},"children":[{"use":"stack","props":{"gap":"normal"},"children":[{"use":"text","props":{"value":{"param":"popup"},"role":"title"}},{"use":"text","props":{"value":{"param":"popupHint"},"role":"label"},"when":{"param":"popupHint"}},{"use":"list","id":"rows","props":{"rows":{"param":"rows"},"row":{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"item":"name"},"role":"heading"}},{"use":"text","props":{"value":{"item":"about"},"role":"caption"},"when":{"item":"about"}}]}},"on":{"accept":{"item":"then"}}}]}]}]}},"pause-menu":{"params":["title","sub","items","aside"],"node":{"use":"screen","props":{"title":{"param":"title"},"layer":"modal","place":"left"},"children":[{"use":"window","props":{"variant":"ghost"},"children":[{"use":"stack","children":[{"use":"text","props":{"value":{"param":"sub"},"role":"label"},"when":{"param":"sub"}},{"use":"list","id":"pause","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}}}]}]},{"use":"region","props":{"at":"right","variant":"bare"},"when":{"param":"aside"},"children":[{"use":"stack","props":{"gap":"loose","align":"end"},"children":[{"use":"each","props":{"rows":{"param":"aside"},"row":{"use":"stack","props":{"gap":"tight","align":"end"},"children":[{"use":"text","props":{"value":{"item":"label"},"role":"caption"}},{"use":"text","props":{"value":{"item":"value"},"role":"heading"}}]}}}]}]},{"use":"legend","props":{"rows":[{"action":"accept","label":{"word":"select"}},{"action":"back","label":{"word":"resume"}}]}}]}},"options-screen":{"params":["title","sections"],"node":{"use":"screen","props":{"title":{"param":"title"},"layer":"modal","place":"center"},"children":[{"use":"window","children":[{"use":"stack","children":[{"use":"tabs","props":{"pages":{"param":"sections"},"page":{"use":"each","props":{"rows":{"item":"fields"},"row":{"use":"field","props":{"kind":{"item":"kind"},"label":{"item":"label"},"value":{"bind":{"item":"var"}},"options":{"item":"options"},"min":{"item":"min"},"max":{"item":"max"},"step":{"item":"step"},"keys":{"item":"keys"}}}}}}},{"use":"language"},{"use":"stack","props":{"dir":"row"},"children":[{"use":"button","props":{"label":{"word":"resetDefaults"}},"on":{"accept":{"emit":"options:reset"}}},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}]}]},{"use":"legend","props":{"rows":[{"actions":["left","right"],"label":{"word":"change"}},{"actions":["tabPrev","tabNext"],"label":{"word":"tabs"}},{"action":"back","label":{"word":"back"}}]}}]}},"results-screen":{"params":["outcome","stats","rank","items","bare"],"node":{"use":"screen","props":{"layer":"modal","place":"center"},"children":[{"use":"stack","props":{"align":"center","gap":"loose"},"children":[{"use":"banner","props":{"value":{"param":"outcome"}}},{"use":"window","unless":{"param":"bare"},"children":[{"use":"stack","children":[{"use":"each","props":{"rows":{"param":"stats"},"row":{"use":"stat","props":{"label":{"item":"label"},"value":{"item":"value"},"count":true}}}},{"use":"divider","when":{"param":"rank"}},{"use":"stack","props":{"dir":"row","align":"apart"},"when":{"param":"rank"},"children":[{"use":"text","props":{"value":{"word":"rank"},"role":"heading"}},{"use":"badge","props":{"value":{"param":"rank"},"variant":"stamp"}}]}]}]},{"use":"window","props":{"variant":"ghost"},"children":[{"use":"list","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}}}]}]}]}}}},"glyphs":{"keys":{"up":"↑","down":"↓","left":"←","right":"→","accept":"Enter","back":"Esc","tabNext":"]","tabPrev":"[","moveForward":"W","moveBack":"S","turnLeft":"A","turnRight":"D","strafeLeft":"Q","strafeRight":"E","jump":"Space","descend":"Shift","kneel":"X","boost":"F","walk":"Z","tackle":"Shift","special":"Q","guard":"Shift","modifier":"Ctrl","cycleWeapon":"R","weapon1":"1","weapon2":"2","weapon3":"3","weapon4":"4","weapon5":"5","missile":"R","flare":"X","lock":"C","swapSuit":"T","transform":"B","aiToggle":"G","reverseView":"V","spectateNext":"Tab","spectateLock":"F","pause":"Esc","useItem":"F","interact":"E"},"pad":{"xbox":{"up":"D-pad ↑","down":"D-pad ↓","left":"D-pad ←","right":"D-pad →","accept":"A","back":"B","tabNext":"RB","tabPrev":"LB","moveForward":"left stick ↑","moveBack":"left stick ↓","turnLeft":"left stick ←","turnRight":"left stick →","lookUp":"right stick ↑","lookDown":"right stick ↓","lookLeft":"right stick ←","lookRight":"right stick →","jump":"A","kneel":"B","boost":"LT","tackle":"Y","fire":"RT","light":"X","heavy":"Y","special":"B","guard":"LB","modifier":"RT","cycleWeapon":"RB","missile":"RB","flare":"LB","lock":"R3","swapSuit":"D-pad ↑","transform":"L3","aiToggle":"select","reverseView":"D-pad ↓","spectateNext":"RB","spectateLock":"A","pause":"start","useItem":"X","interact":"X"},"playstation":{"up":"D-pad ↑","down":"D-pad ↓","left":"D-pad ←","right":"D-pad →","accept":"✕","back":"◯","tabNext":"R1","tabPrev":"L1","moveForward":"left stick ↑","moveBack":"left stick ↓","turnLeft":"left stick ←","turnRight":"left stick →","lookUp":"right stick ↑","lookDown":"right stick ↓","lookLeft":"right stick ←","lookRight":"right stick →","jump":"✕","kneel":"◯","boost":"L2","tackle":"△","fire":"R2","light":"□","heavy":"△","special":"◯","guard":"L1","modifier":"R2","cycleWeapon":"R1","missile":"R1","flare":"L1","lock":"R3","swapSuit":"D-pad ↑","transform":"L3","aiToggle":"share","reverseView":"D-pad ↓","spectateNext":"R1","spectateLock":"✕","pause":"options","useItem":"□","interact":"□"},"nintendo":{"up":"D-pad ↑","down":"D-pad ↓","left":"D-pad ←","right":"D-pad →","accept":"A","back":"B","tabNext":"R","tabPrev":"L","moveForward":"left stick ↑","moveBack":"left stick ↓","turnLeft":"left stick ←","turnRight":"left stick →","lookUp":"right stick ↑","lookDown":"right stick ↓","lookLeft":"right stick ←","lookRight":"right stick →","jump":"B","kneel":"A","boost":"ZL","tackle":"X","fire":"ZR","light":"Y","heavy":"X","special":"A","guard":"L","modifier":"ZR","cycleWeapon":"R","missile":"R","flare":"L","lock":"R3","swapSuit":"D-pad ↑","transform":"L3","aiToggle":"−","reverseView":"D-pad ↓","spectateNext":"R","spectateLock":"B","pause":"+","useItem":"Y","interact":"Y"}},"xr":{"up":"right thumbstick ↑","down":"right thumbstick ↓","left":"right thumbstick ←","right":"right thumbstick →","accept":"A","back":"B","tabNext":"right grip","tabPrev":"left grip","moveForward":"left thumbstick ↑","moveBack":"left thumbstick ↓","turnLeft":"right thumbstick ←","turnRight":"right thumbstick →","strafeLeft":"left thumbstick ←","strafeRight":"left thumbstick →","jump":"A","kneel":"B","boost":"left trigger","tackle":"X","fire":"right trigger","cycleWeapon":"right grip","lock":"right thumbstick click","swapSuit":"Y","interact":"left grip"}},"controls":{"keys":{"ArrowUp":"up","KeyW":"up","ArrowDown":"down","KeyS":"down","ArrowLeft":"left","KeyA":"left","ArrowRight":"right","KeyD":"right","Enter":"accept","Space":"accept","Escape":"back","Backspace":"back","BracketRight":"tabNext","BracketLeft":"tabPrev","KeyE":"accept","Numpad8":"up","Shift+Tab":"up","Numpad2":"down","Tab":"down","Numpad4":"left","Numpad6":"right","NumpadEnter":"accept","Numpad5":"accept","Numpad0":"back","PageDown":"tabNext","NumpadAdd":"tabNext","PageUp":"tabPrev","NumpadSubtract":"tabPrev"},"pad":{"xbox":{"b":{"0":"accept","1":"back","2":"accept","4":"tabPrev","5":"tabNext","12":"up","13":"down","14":"left","15":"right"},"a":[[1,-1,"up"],[1,1,"down"],[0,-1,"left"],[0,1,"right"]]},"playstation":{"b":{"0":"accept","1":"back","2":"accept","4":"tabPrev","5":"tabNext","12":"up","13":"down","14":"left","15":"right"},"a":[[1,-1,"up"],[1,1,"down"],[0,-1,"left"],[0,1,"right"]]},"nintendo":{"b":{"0":"back","1":"accept","2":"accept","4":"tabPrev","5":"tabNext","12":"up","13":"down","14":"left","15":"right"},"a":[[1,-1,"up"],[1,1,"down"],[0,-1,"left"],[0,1,"right"]]}}}}}, K);
+})({"manifest":{"kind":"game","title":"Galaxy Boy & Astro Girl","store":{"slices":[{"name":"hero","kind":"character","init":{"stats":{"hp":100,"power":10,"guard":5}}},{"name":"campaign","kind":"progression"}]},"levels":[{"title":"Demo Level","ref":"gba-level-first-0"}],"music":{"victory":"gba-cue-victory","defeat":"gba-cue-defeat","menu":"gba-cue-menu"},"theme":{"bg":"#f8ece1","panel":"#fff9f3","line":"#bbbbd4","ink":"#1e1e2b","accent":"#009e79","accent2":"#626a00"},"shell":"play","front":{"menu":["continue","play"],"stage":{"composition":"hero-pose","direction":{"style":"arcade","focus":[0.7,0.27]}}},"flow":{"start":"title","home":"title","steps":{"title":{"kind":"screen","screen":"title","on":{"continue":"$continue","play":"$first"}},"level":{"kind":"level","level":"$any","on":{"won":"result","lost":"result","left":"title"},"picks":[{"id":"pilot","ask":"Choose your hero","from":{"options":[{"id":"hero","name":"Galaxy Boy","about":"The arm cannon: tap to shoot, hold to charge.","art":"sk_fbi4wj67il"},{"id":"costar","name":"Astro Girl","about":"The saber: press to cut, again for the string.","art":"sk_yz2zpwci8e"}]}},{"id":"power","ask":"Select Mode","as":"popup","from":{"options":[{"id":"regular","name":"Regular"},{"id":"full","name":"Fully Powered"}]}}]},"result":{"kind":"screen","screen":"result","on":{"next":["$next","title"],"again":"$again","home":"title"}}}},"ui":{"theme":{"name":"Galaxy","tokens":{"ink":"#f4f6ff","panel":"#0a1440","line":"#46c8ff","accent":"#ffd84a","accent2":"#46c8ff","paper":"#121c55","wash":"#143a78","hp":"#ffd84a","xp":"#46c8ff","boss":"#ff4560","harm":"#ff4560"},"type":{"body":"mono","display":"mono","mono":"mono"},"frame":"rule","corner":"cut","plate":"gradient","material":"grid","backing":"none","focus":"bracket","motion":"snap","slant":"none","case":"upper","scale":"large","halo":"glow","transition":"fade","backdrop":"dim","crest":"tech","breakout":"none","stage":"starfield","overlay":"none","ornaments":["brackets","ticks"],"sounds":"chip","icons":"chunky","fills":"pattern","title":"track","from":"console"}},"screen":"screen","contractVersion":1},"levels":[{"ref":"gba-level-first-0","title":"Demo Level","gate":null,"src":"levels/gba-level-first-0.html","contract":{"levelRef":"gba-level-first-0","mechanics":[{"kind":"defeat-all","who":"boss-drake*","count":1,"label":"Drake","bar":{"of":"boss-drake","hp":750,"label":"Drake"}},{"kind":"lives","start":3,"falls":["side-fall"],"energy":{"max":28,"hit":4,"down":[0,0,-4000]},"continues":true}],"fall":"none","title":"Galaxy Boy & Astro Girl","name":"Demo Level","produces":{"events":[],"results":["success","fail","abort"]},"on":{"all:defeated":{"end":"success"},"giveup":{"end":"fail"}},"consumes":[],"audits":[],"presets":{"default":{}}}}],"theme":{"accent":"#009e79","accent2":"#626a00","ink":"#1e1e2b","bg":"#f8ece1","panel":"#fff9f3","line":"#bbbbd4"},"playtest":false,"startLevel":null,"stingers":{"victory":"assets/gba-cue-victory.wav","defeat":"assets/gba-cue-defeat.wav"},"screens":"assets/gba-cue-menu.wav","wire":{"version":1,"ready":"game-ready","init":"game-init","outcome":"game-outcome","audio":"game-audio","pause":"game-pause","controls":"game-controls","menu":"game-menu","gamepad":"game-gamepad","seats":"game-seats","shown":"game-shown","loading":"game-loading","cardDone":"game-card-done","sceneEnd":"game-scene-end"},"pauseButtons":[9],"front":{"art":null,"layout":"center","menu":["continue","play"],"credits":null,"end":{"text":"The end","credits":false}},"stage":{"card":"hero-pose","titleArt":{"locales":{"en":"assets/ui/title.webp"},"effect":"sheen","entrance":"impact"},"title":"Galaxy Boy & Astro Girl","ground":"theme","behind":true,"frames":{"wide":{"title":{"box":[6,20,42,27],"align":"start","size":"huge"},"subjects":[[50,4,46,96]]},"tall":{"title":{"box":[6,6,88,16],"align":"center","size":"huge"},"subjects":[[10,14,80,56]]}},"anchors":["bottom"],"motion":[{"part":"ground","enter":"fade","at":0},{"part":"title","enter":"letters","at":120},{"part":"subject","enter":"rise","at":360},{"part":"tagline","enter":"fade","at":720},{"part":"menu","enter":"stagger","at":860}],"plates":[],"background":"assets/ui/orbit.webp"},"flow":{"start":"title","home":"title","steps":{"title":{"kind":"screen","screen":"title","on":{"continue":"$continue","play":"$first"}},"level":{"kind":"level","level":"$any","on":{"won":"result","lost":"result","left":"title"},"picks":[{"id":"pilot","ask":"Choose your hero","from":{"options":[{"id":"hero","name":"Galaxy Boy","about":"The arm cannon: tap to shoot, hold to charge.","art":"sk_fbi4wj67il"},{"id":"costar","name":"Astro Girl","about":"The saber: press to cut, again for the string.","art":"sk_yz2zpwci8e"}]}},{"id":"power","ask":"Select Mode","as":"popup","from":{"options":[{"id":"regular","name":"Regular"},{"id":"full","name":"Fully Powered"}]}}]},"result":{"kind":"screen","screen":"result","on":{"next":["$next","title"],"again":"$again","home":"title"}}}},"turns":{"level":{"picks":[{"id":"pilot","min":1,"max":1,"ask":"Choose your hero","from":{"options":[{"name":"Galaxy Boy","id":"hero","about":"The arm cannon: tap to shoot, hold to charge.","art":"assets/ui/hero-0.webp"},{"name":"Astro Girl","id":"costar","about":"The saber: press to cut, again for the string.","art":"assets/ui/hero-1.webp"}]}},{"id":"power","min":1,"max":1,"ask":"Select Mode","as":"popup","from":{"options":[{"name":"Regular","id":"regular"},{"name":"Fully Powered","id":"full"}]}}],"start":null,"end":null}},"mana":{"spec":{"screens":{"attract":{"use":"attract-screen","props":{"title":{"bind":"ui.title"},"prompt":{"bind":"ui.press"},"then":{"emit":"press"}}},"title":{"use":"title-screen","props":{"title":{"bind":"ui.title"},"subtitle":{"bind":"ui.tagline"},"items":{"bind":"ui.menu"},"version":{"bind":"ui.version"},"bare":true}},"levels":{"use":"screen","props":{"place":"full","title":{"bind":"ui.levelsTitle"}},"on":{"back":{"back":true}},"children":[{"use":"split","children":[{"use":"window","props":{"variant":"ghost"},"children":[{"use":"list","id":"modes","props":{"rows":{"bind":"ui.levels"},"variant":"menu"},"on":{"accept":{"item":"then"}}}]},{"use":"window","children":[{"use":"stack","children":[{"use":"image","props":{"label":{"pick":"modes.id"}}},{"use":"text","props":{"value":{"pick":"modes.name"},"role":"title"}},{"use":"text","props":{"value":{"pick":"modes.about"}}}]}]}]},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]},"options":{"use":"options-screen","props":{"title":{"bind":"ui.optionsTitle"},"sections":[{"label":"Audio","fields":[{"kind":"toggle","label":"Sound","var":"ui.settings.sound"}]}]}},"credits":{"use":"screen","props":{"title":{"bind":"ui.title"},"place":"center"},"children":[{"use":"window","children":[{"use":"stack","children":[{"use":"each","props":{"rows":{"bind":"ui.credits"},"row":{"use":"stack","props":{"gap":"tight"},"children":[{"use":"text","props":{"value":{"item":"role"},"role":"label"}},{"use":"text","props":{"value":{"item":"names"}}}]}}},{"use":"button","props":{"label":{"word":"done"}},"on":{"accept":{"emit":"done"}}}]}]}]},"end":{"use":"screen","props":{"place":"center"},"children":[{"use":"stack","props":{"align":"center","gap":"loose"},"children":[{"use":"text","props":{"value":{"bind":"ui.endMark"},"role":"heading"}},{"use":"text","props":{"value":{"bind":"ui.endText"},"role":"display"}},{"use":"text","props":{"value":{"bind":"ui.title"},"role":"caption"}},{"use":"button","props":{"label":{"word":"continue"}},"on":{"accept":{"emit":"done"}}}]}]},"result":{"use":"results-screen","props":{"outcome":{"bind":"ui.result.outcome"},"stats":{"bind":"ui.result.stats"},"rank":{"bind":"ui.result.rank"},"items":{"bind":"ui.result.items"},"bare":{"bind":"ui.result.bare"}}},"pause":{"use":"pause-menu","props":{"title":{"bind":"ui.pause.title"},"sub":{"bind":"ui.pause.sub"},"items":{"bind":"ui.pause.items"},"aside":{"bind":"ui.pause.aside"}}},"controls":{"use":"screen","props":{"title":{"bind":"ui.pause.controlsTitle"},"layer":"modal","place":"left"},"children":[{"use":"window","props":{"variant":"ghost"},"children":[{"use":"stack","children":[{"use":"each","props":{"rows":{"bind":"ui.pause.rows"},"row":{"use":"stack","props":{"dir":"row","align":"center","gap":"normal"},"children":[{"use":"badge","props":{"value":{"item":"keys"},"variant":"strong"}},{"use":"text","props":{"value":{"item":"does"}}}]}}},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}]}]},"loading":{"use":"loading-screen","props":{"place":{"bind":"ui.load.place"},"progress":{"bind":"ui.load.progress"},"step":{"bind":"ui.load.step"},"ready":{"bind":"ui.load.ready"},"auto":true,"then":{"emit":"loaded"}}},"pick":{"use":"pick-screen","props":{"title":{"bind":"ui.pick.title"},"ask":{"bind":"ui.pick.ask"},"hint":{"bind":"ui.pick.hint"},"step":{"bind":"ui.pick.step"},"steps":{"bind":"ui.pick.steps"},"chosen":{"bind":"ui.pick.chosen"},"rows":{"bind":"ui.pick.rows"},"faces":{"bind":"ui.pick.faces"},"halves":{"bind":"ui.pick.halves"},"columns":{"bind":"ui.pick.columns"},"many":{"bind":"ui.pick.many"},"short":{"bind":"ui.pick.short"},"shortWhy":{"bind":"ui.pick.shortWhy"},"why":{"bind":"ui.pick.why"},"popup":{"bind":"ui.pick.popup"},"popupHint":{"bind":"ui.pick.popupHint"},"under":{"bind":"ui.pick.under"},"confirm":{"emit":"turn:confirm"}}}},"hud":{"use":"hud","children":[{"use":"region","props":{"at":"center","variant":"bare"},"children":[{"use":"moments","props":{"rows":{"bind":"ui.moments"},"as":"banner","hold":1.6,"read":0.6}}]},{"use":"region","props":{"at":"top-right","variant":"bare"},"when":{"bind":"ui.playing"},"children":[{"use":"button","props":{"label":"☰"},"on":{"accept":{"emit":"pause:open"}}}]}]},"defs":{"attract-screen":{"params":["title","prompt","then","letters"],"node":{"use":"screen","props":{"layer":"overlay","place":"center","press":"any"},"children":[{"use":"image","props":{"label":{"word":"keyArt"},"ratio":"backdrop"}},{"use":"stack","props":{"align":"center","gap":"loose"},"children":[{"use":"text","props":{"value":{"param":"title"},"role":"display","letters":{"param":"letters"}}},{"use":"button","props":{"label":{"param":"prompt"}},"on":{"accept":{"param":"then"}}}]}]}},"title-screen":{"params":["title","subtitle","items","version","letters","bare"],"node":{"use":"screen","props":{"layer":"overlay","place":"left"},"children":[{"use":"image","props":{"label":{"word":"keyArt"},"ratio":"backdrop"}},{"use":"stack","props":{"gap":"loose","align":"start"},"children":[{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"param":"title"},"role":"display","letters":{"param":"letters"}}},{"use":"text","props":{"value":{"param":"subtitle"},"role":"label"}}]},{"use":"window","props":{"variant":"ghost"},"unless":{"param":"bare"},"children":[{"use":"list","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}}}]},{"use":"list","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}},"when":{"param":"bare"}}]},{"use":"region","props":{"at":"bottom-left"},"children":[{"use":"window","props":{"variant":"ghost"},"children":[{"use":"text","props":{"value":{"param":"version"},"role":"caption"}}]}]}]}},"loading-screen":{"params":["place","progress","step","tips","tip","ready","error","auto","then","retry","quit","cancel"],"node":{"use":"screen","props":{"layer":"overlay","place":"full"},"children":[{"use":"stack","props":{"gap":"loose"},"children":[{"use":"image","props":{"label":{"word":"keyArtPlace"},"ratio":"banner"}},{"use":"stack","props":{"gap":"tight"},"children":[{"use":"text","props":{"value":{"word":"loading"},"role":"heading"}},{"use":"text","props":{"value":{"param":"place"},"role":"title"}}]},{"use":"loader","props":{"progress":{"param":"progress"},"step":{"param":"step"},"tips":{"param":"tips"},"tip":{"param":"tip"},"ready":{"param":"ready"},"error":{"param":"error"},"auto":{"param":"auto"}},"on":{"done":{"param":"then"}}},{"use":"stack","props":{"dir":"row","gap":"normal"},"unless":{"param":"error"},"children":[{"use":"stack","unless":{"param":"auto"},"children":[{"use":"button","props":{"label":{"word":"continue"}},"when":{"param":"ready"},"on":{"accept":{"param":"then"}}}]}]},{"use":"stack","props":{"dir":"row","gap":"normal"},"when":{"param":"error"},"children":[{"use":"button","props":{"label":{"word":"retry"}},"on":{"accept":{"param":"retry"}}},{"use":"button","props":{"label":{"word":"quitToTitle"}},"on":{"accept":{"param":"quit"}}}]}]}],"on":{"back":[{"param":"cancel"}]}}},"mode-select":{"params":["title","modes"],"node":{"use":"screen","props":{"title":{"param":"title"},"place":"full"},"children":[{"use":"split","children":[{"use":"window","props":{"title":{"word":"modes"}},"children":[{"use":"list","id":"modes","props":{"rows":{"param":"modes"},"row":{"use":"stack","props":{"dir":"row","align":"apart"},"children":[{"use":"text","props":{"value":{"item":"name"},"role":"heading"}},{"use":"badge","props":{"value":{"item":"players"}}}]}},"on":{"accept":{"item":"then"}}}]},{"use":"window","children":[{"use":"stack","children":[{"use":"image","props":{"label":{"pick":"modes.name"}}},{"use":"text","props":{"value":{"pick":"modes.name"},"role":"title"}},{"use":"text","props":{"value":{"pick":"modes.about"}}},{"use":"stat","props":{"label":{"word":"players"},"value":{"pick":"modes.players"}}}]}]}]},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}},"pick-screen":{"params":["title","ask","hint","step","steps","chosen","rows","faces","halves","columns","many","short","shortWhy","why","popup","popupHint","under","confirm"],"node":{"use":"screen","props":{"title":{"param":"title"},"place":"full"},"children":[{"use":"stack","props":{"gap":"loose"},"children":[{"use":"stack","props":{"dir":"row","align":"apart","fit":"wrap"},"children":[{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"param":"ask"},"role":"title"}},{"use":"text","props":{"value":{"param":"hint"},"role":"label"},"when":{"param":"hint"}}]},{"use":"pips","props":{"value":{"param":"step"},"max":{"param":"steps"},"label":{"word":"choices"}},"when":{"param":"steps"}}]},{"use":"each","props":{"dir":"row","rows":{"param":"chosen"},"row":{"use":"badge","props":{"value":{"format":"{label} · {value}"},"variant":"muted"}}}},{"use":"text","props":{"value":{"param":"why"},"role":"label","tone":"miss"},"when":{"param":"why"}},{"use":"each","when":{"param":"popup"},"props":{"dir":"row","rows":{"param":"under"},"row":{"use":"window","children":[{"use":"stack","props":{"align":"center","gap":"normal"},"children":[{"use":"portrait","props":{"name":{"item":"name"},"size":"xl","src":{"item":"art"},"caption":false},"when":{"item":"art"}},{"use":"text","props":{"value":{"item":"name"},"role":"display"}},{"use":"badge","props":{"value":{"item":"mark"},"variant":"strong"},"when":{"item":"mark"}}]}]}}},{"use":"grid","id":"rows","when":{"param":"halves"},"props":{"variant":"halves","cells":{"param":"rows"},"columns":2,"cell":{"use":"stack","props":{"align":"center","gap":"normal"},"children":[{"use":"portrait","props":{"name":{"item":"name"},"size":"xl","src":{"item":"art"},"caption":false}},{"use":"text","props":{"value":{"item":"name"},"role":"display"}},{"use":"text","props":{"value":{"item":"about"}},"when":{"item":"about"}}]}},"on":{"accept":{"item":"then"}}},{"use":"stack","unless":{"param":"popup"},"children":[{"use":"split","unless":{"param":"halves"},"props":{"ratio":"even"},"children":[{"use":"window","props":{"title":{"word":"choose"}},"children":[{"use":"list","id":"rows","unless":{"param":"faces"},"props":{"rows":{"param":"rows"},"row":{"use":"stack","props":{"dir":"row","align":"apart"},"children":[{"use":"stack","props":{"dir":"row","gap":"normal","align":"center"},"children":[{"use":"magazine","props":{"gun":{"item":"gun"},"rounds":0},"when":{"item":"gun"}},{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"item":"name"},"role":"heading"}},{"use":"text","props":{"value":{"item":"tag"},"role":"caption"},"when":{"item":"tag"}}]}]},{"use":"badge","props":{"value":{"item":"mark"},"variant":"strong"},"when":{"item":"mark"}}]}},"on":{"accept":{"item":"then"}}},{"use":"grid","id":"rows","when":{"param":"faces"},"props":{"cells":{"param":"rows"},"columns":{"param":"columns"},"cell":{"use":"stack","props":{"align":"center","gap":"tight"},"children":[{"use":"portrait","props":{"name":{"item":"name"},"size":"m"},"unless":{"item":"art"}},{"use":"portrait","props":{"name":{"item":"name"},"size":"l","src":{"item":"art"}},"when":{"item":"art"}},{"use":"badge","props":{"value":{"item":"mark"},"variant":"strong"},"when":{"item":"mark"}}]}},"on":{"accept":{"item":"then"}}}]},{"use":"window","children":[{"use":"stack","children":[{"use":"stack","unless":{"pick":"rows.art"},"children":[{"use":"portrait","props":{"name":{"pick":"rows.name"},"size":"l","caption":false},"when":{"param":"faces"},"unless":{"frame":"portrait"}}]},{"use":"text","props":{"value":{"pick":"rows.name"},"role":"title"}},{"use":"text","props":{"value":{"pick":"rows.tag"},"role":"label"},"when":{"pick":"rows.tag"}},{"use":"text","props":{"value":{"pick":"rows.about"}},"when":{"pick":"rows.about"}},{"use":"each","props":{"rows":{"pick":"rows.stats"},"row":{"use":"bar","props":{"label":{"item":"label"},"value":{"item":"value"},"max":{"item":"max"}}}},"when":{"pick":"rows.stats"},"unless":{"frame":"portrait"}}]}]}]}]},{"use":"stack","props":{"dir":"row"},"unless":{"param":"popup"},"children":[{"use":"button","props":{"label":{"word":"continue"},"disabled":{"param":"short"},"why":{"param":"shortWhy"}},"when":{"param":"many"},"on":{"accept":{"param":"confirm"}}},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}]},{"use":"window","props":{"variant":"popup"},"when":{"param":"popup"},"children":[{"use":"stack","props":{"gap":"normal"},"children":[{"use":"text","props":{"value":{"param":"popup"},"role":"title"}},{"use":"text","props":{"value":{"param":"popupHint"},"role":"label"},"when":{"param":"popupHint"}},{"use":"list","id":"rows","props":{"rows":{"param":"rows"},"row":{"use":"stack","props":{"gap":"tight","align":"start"},"children":[{"use":"text","props":{"value":{"item":"name"},"role":"heading"}},{"use":"text","props":{"value":{"item":"about"},"role":"caption"},"when":{"item":"about"}}]}},"on":{"accept":{"item":"then"}}}]}]}]}},"pause-menu":{"params":["title","sub","items","aside"],"node":{"use":"screen","props":{"title":{"param":"title"},"layer":"modal","place":"left"},"children":[{"use":"window","props":{"variant":"ghost"},"children":[{"use":"stack","children":[{"use":"text","props":{"value":{"param":"sub"},"role":"label"},"when":{"param":"sub"}},{"use":"list","id":"pause","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}}}]}]},{"use":"region","props":{"at":"right","variant":"bare"},"when":{"param":"aside"},"children":[{"use":"stack","props":{"gap":"loose","align":"end"},"children":[{"use":"each","props":{"rows":{"param":"aside"},"row":{"use":"stack","props":{"gap":"tight","align":"end"},"children":[{"use":"text","props":{"value":{"item":"label"},"role":"caption"}},{"use":"text","props":{"value":{"item":"value"},"role":"heading"}}]}}}]}]},{"use":"legend","props":{"rows":[{"action":"accept","label":{"word":"select"}},{"action":"back","label":{"word":"resume"}}]}}]}},"options-screen":{"params":["title","sections"],"node":{"use":"screen","props":{"title":{"param":"title"},"layer":"modal","place":"center"},"children":[{"use":"window","children":[{"use":"stack","children":[{"use":"tabs","props":{"pages":{"param":"sections"},"page":{"use":"each","props":{"rows":{"item":"fields"},"row":{"use":"field","props":{"kind":{"item":"kind"},"label":{"item":"label"},"value":{"bind":{"item":"var"}},"options":{"item":"options"},"min":{"item":"min"},"max":{"item":"max"},"step":{"item":"step"},"keys":{"item":"keys"}}}}}}},{"use":"language"},{"use":"stack","props":{"dir":"row"},"children":[{"use":"button","props":{"label":{"word":"resetDefaults"}},"on":{"accept":{"emit":"options:reset"}}},{"use":"button","props":{"label":{"word":"back"}},"on":{"accept":{"back":true}}}]}]}]},{"use":"legend","props":{"rows":[{"actions":["left","right"],"label":{"word":"change"}},{"actions":["tabPrev","tabNext"],"label":{"word":"tabs"}},{"action":"back","label":{"word":"back"}}]}}]}},"results-screen":{"params":["outcome","stats","rank","items","bare"],"node":{"use":"screen","props":{"layer":"modal","place":"center"},"children":[{"use":"stack","props":{"align":"center","gap":"loose"},"children":[{"use":"banner","props":{"value":{"param":"outcome"}}},{"use":"window","unless":{"param":"bare"},"children":[{"use":"stack","children":[{"use":"each","props":{"rows":{"param":"stats"},"row":{"use":"stat","props":{"label":{"item":"label"},"value":{"item":"value"},"count":true}}}},{"use":"divider","when":{"param":"rank"}},{"use":"stack","props":{"dir":"row","align":"apart"},"when":{"param":"rank"},"children":[{"use":"text","props":{"value":{"word":"rank"},"role":"heading"}},{"use":"badge","props":{"value":{"param":"rank"},"variant":"stamp"}}]}]}]},{"use":"window","props":{"variant":"ghost"},"children":[{"use":"list","props":{"rows":{"param":"items"},"variant":"menu"},"on":{"accept":{"item":"then"}}}]}]}]}}}},"glyphs":{"keys":{"up":"↑","down":"↓","left":"←","right":"→","accept":"Enter","back":"Esc","tabNext":"]","tabPrev":"[","moveForward":"W","moveBack":"S","turnLeft":"A","turnRight":"D","strafeLeft":"Q","strafeRight":"E","jump":"Space","descend":"Shift","kneel":"X","boost":"F","walk":"Z","tackle":"Shift","special":"Q","guard":"Shift","modifier":"Ctrl","cycleWeapon":"R","weapon1":"1","weapon2":"2","weapon3":"3","weapon4":"4","weapon5":"5","missile":"R","flare":"X","lock":"C","swapSuit":"T","transform":"B","aiToggle":"G","reverseView":"V","spectateNext":"Tab","spectateLock":"F","pause":"Esc","useItem":"F","interact":"E"},"pad":{"xbox":{"up":"D-pad ↑","down":"D-pad ↓","left":"D-pad ←","right":"D-pad →","accept":"A","back":"B","tabNext":"RB","tabPrev":"LB","moveForward":"left stick ↑","moveBack":"left stick ↓","turnLeft":"left stick ←","turnRight":"left stick →","lookUp":"right stick ↑","lookDown":"right stick ↓","lookLeft":"right stick ←","lookRight":"right stick →","jump":"A","kneel":"B","boost":"LT","tackle":"Y","fire":"RT","light":"X","heavy":"Y","special":"B","guard":"LB","modifier":"RT","cycleWeapon":"RB","missile":"RB","flare":"LB","lock":"R3","swapSuit":"D-pad ↑","transform":"L3","aiToggle":"select","reverseView":"D-pad ↓","spectateNext":"RB","spectateLock":"A","pause":"start","useItem":"X","interact":"X"},"playstation":{"up":"D-pad ↑","down":"D-pad ↓","left":"D-pad ←","right":"D-pad →","accept":"✕","back":"◯","tabNext":"R1","tabPrev":"L1","moveForward":"left stick ↑","moveBack":"left stick ↓","turnLeft":"left stick ←","turnRight":"left stick →","lookUp":"right stick ↑","lookDown":"right stick ↓","lookLeft":"right stick ←","lookRight":"right stick →","jump":"✕","kneel":"◯","boost":"L2","tackle":"△","fire":"R2","light":"□","heavy":"△","special":"◯","guard":"L1","modifier":"R2","cycleWeapon":"R1","missile":"R1","flare":"L1","lock":"R3","swapSuit":"D-pad ↑","transform":"L3","aiToggle":"share","reverseView":"D-pad ↓","spectateNext":"R1","spectateLock":"✕","pause":"options","useItem":"□","interact":"□"},"nintendo":{"up":"D-pad ↑","down":"D-pad ↓","left":"D-pad ←","right":"D-pad →","accept":"A","back":"B","tabNext":"R","tabPrev":"L","moveForward":"left stick ↑","moveBack":"left stick ↓","turnLeft":"left stick ←","turnRight":"left stick →","lookUp":"right stick ↑","lookDown":"right stick ↓","lookLeft":"right stick ←","lookRight":"right stick →","jump":"B","kneel":"A","boost":"ZL","tackle":"X","fire":"ZR","light":"Y","heavy":"X","special":"A","guard":"L","modifier":"ZR","cycleWeapon":"R","missile":"R","flare":"L","lock":"R3","swapSuit":"D-pad ↑","transform":"L3","aiToggle":"−","reverseView":"D-pad ↓","spectateNext":"R","spectateLock":"B","pause":"+","useItem":"Y","interact":"Y"}},"xr":{"up":"right thumbstick ↑","down":"right thumbstick ↓","left":"right thumbstick ←","right":"right thumbstick →","accept":"A","back":"B","tabNext":"right grip","tabPrev":"left grip","moveForward":"left thumbstick ↑","moveBack":"left thumbstick ↓","turnLeft":"right thumbstick ←","turnRight":"right thumbstick →","strafeLeft":"left thumbstick ←","strafeRight":"left thumbstick →","jump":"A","kneel":"B","boost":"left trigger","tackle":"X","fire":"right trigger","cycleWeapon":"right grip","lock":"right thumbstick click","swapSuit":"Y","interact":"left grip"}},"controls":{"keys":{"ArrowUp":"up","KeyW":"up","ArrowDown":"down","KeyS":"down","ArrowLeft":"left","KeyA":"left","ArrowRight":"right","KeyD":"right","Enter":"accept","Space":"accept","Escape":"back","Backspace":"back","BracketRight":"tabNext","BracketLeft":"tabPrev","KeyE":"accept","Numpad8":"up","Shift+Tab":"up","Numpad2":"down","Tab":"down","Numpad4":"left","Numpad6":"right","NumpadEnter":"accept","Numpad5":"accept","Numpad0":"back","PageDown":"tabNext","NumpadAdd":"tabNext","PageUp":"tabPrev","NumpadSubtract":"tabPrev"},"pad":{"xbox":{"b":{"0":"accept","1":"back","2":"accept","4":"tabPrev","5":"tabNext","12":"up","13":"down","14":"left","15":"right"},"a":[[1,-1,"up"],[1,1,"down"],[0,-1,"left"],[0,1,"right"]]},"playstation":{"b":{"0":"accept","1":"back","2":"accept","4":"tabPrev","5":"tabNext","12":"up","13":"down","14":"left","15":"right"},"a":[[1,-1,"up"],[1,1,"down"],[0,-1,"left"],[0,1,"right"]]},"nintendo":{"b":{"0":"back","1":"accept","2":"accept","4":"tabPrev","5":"tabNext","12":"up","13":"down","14":"left","15":"right"},"a":[[1,-1,"up"],[1,1,"down"],[0,-1,"left"],[0,1,"right"]]}}}}}, K);
 </script>
-</body></html>
+<script>(function installLevelHud(css) {
+  const frame = document.getElementById('frame');
+  frame.addEventListener('load', () => {
+    const doc = frame.contentDocument;
+    if (!doc?.head || doc.URL === 'about:blank') return;
+    const sheet = doc.createElement('style');
+    sheet.dataset.manaHud = 'game';
+    sheet.textContent = css;
+    doc.head.appendChild(sheet);
+  });
+})("/* Keep the HUD's values, timing and layout bound to the original game. */\n#moj-mana-hud .mana-region .mana-bar .mana-track {\n  background:#030f37;box-shadow:0 0 0 1px #b7dfff,0 2px 4px #030a26;\n}\n#moj-mana-hud .mana-bar[data-variant=hp] .mana-track i {background:linear-gradient(#deff96,#52de71)}\n#moj-mana-hud .mana-bar[data-variant=mp] .mana-track i {background:linear-gradient(#eccfff,#ac68ff)}\n#moj-mana-hud .mana-bar[data-variant=boss] .mana-track i {background:linear-gradient(#ff9677,#f53770)}\n#moj-mana-hud .mana-hud .mana-text[data-role=display] {font-family:Arial,sans-serif;font-weight:900;font-style:italic;color:#ffe651;text-shadow:0 .06em #243197}\n")</script></body></html>

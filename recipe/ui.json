@@ -1,0 +1,18 @@
+{
+  "direction": { "style": "arcade", "focus": [0.70, 0.27] },
+  "background": "assets/ui/orbit.webp",
+  "titleArt": {
+    "locales": { "en": "assets/ui/title.webp" },
+    "effect": "sheen",
+    "entrance": "impact"
+  },
+  "portraits": {
+    "hero": "assets/ui/hero-0.webp",
+    "costar": "assets/ui/hero-1.webp"
+  },
+  "art": {
+    "loading.gba-level-first-0": { "image": "assets/ui/skyway.webp", "focus": [0.76, 0.32] },
+    "screen.pick": { "image": "assets/ui/skyway.webp" },
+    "screen.result": { "image": "assets/ui/orbit.webp" }
+  }
+}

@@ -1,0 +1,8 @@
+/* Keep the HUD's values, timing and layout bound to the original game. */
+#moj-mana-hud .mana-region .mana-bar .mana-track {
+  background:#030f37;box-shadow:0 0 0 1px #b7dfff,0 2px 4px #030a26;
+}
+#moj-mana-hud .mana-bar[data-variant=hp] .mana-track i {background:linear-gradient(#deff96,#52de71)}
+#moj-mana-hud .mana-bar[data-variant=mp] .mana-track i {background:linear-gradient(#eccfff,#ac68ff)}
+#moj-mana-hud .mana-bar[data-variant=boss] .mana-track i {background:linear-gradient(#ff9677,#f53770)}
+#moj-mana-hud .mana-hud .mana-text[data-role=display] {font-family:Arial,sans-serif;font-weight:900;font-style:italic;color:#ffe651;text-shadow:0 .06em #243197}

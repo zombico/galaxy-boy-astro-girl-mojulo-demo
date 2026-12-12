@@ -13,3 +13,9 @@ Controls: A / D run · Space jump · F dash · J fire or cut (hold: charge) · E
 From this directory, run `node build-ui.mjs ../mojulo` with the [Mojulo UI branch](https://github.com/zombico/mojulo/tree/1212-astra-recos-mana-ui) checked out alongside the demo. The script reads the existing play configuration from `index.html`, applies `recipe/ui.json` and the styles in `assets/ui/`, and checks the level and selection contracts before overwriting the shell. Keep the existing HTML as the build input.
 
 The illustrations ship with the game. Playing and rebuilding require no image generation.
+
+## Rebuild the opening encounters
+
+Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the runtime robot parts. It uses the existing level HTML as a template. A change to the platform layout, boss roster or figure library requires a full level export.
+
+Use `node build-gameplay.mjs ../mojulo --check` to check for drift without writing. Add `--simulate` to play all four pilot and mode combinations with Mojulo's side-map bot. The check requires a Drake defeat with lives left and a clear first charge. The bot exercises the common traversal route and basic attacks. It does not optimize the full-power abilities.

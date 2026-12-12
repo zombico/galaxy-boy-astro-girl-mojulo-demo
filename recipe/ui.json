@@ -1,5 +1,5 @@
 {
-  "direction": { "style": "arcade", "focus": [0.70, 0.27] },
+  "direction": { "style": "arcade", "focus": [0.69, 0.46] },
   "background": "assets/ui/orbit.webp",
   "titleArt": {
     "locales": { "en": "assets/ui/title.webp" },

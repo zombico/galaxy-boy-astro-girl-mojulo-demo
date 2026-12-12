@@ -3,11 +3,15 @@
   --crest:url(assets/ui/crest.webp);
   --face:Arial,Helvetica,sans-serif;--heading:italic 900 clamp(26px,5cqh,64px)/1.02 var(--face);
   --case:uppercase;--spacing:.035em;--shadow:0 .1em #0c1040;
-  --ink-ui:#fff;--signal:#ffe354;--trim:#659cff;--selected:#071337;
-  --paper:linear-gradient(115deg,#142f72f5,#090e38f7);--frame:2px solid var(--trim);
-  --edge:inset 0 2px #99ddff60,0 5px #040a30,0 0 22px #167dff4d;--curve:8px;
-  --wash:linear-gradient(110deg,#fff696,#ffbc38);
-  --meter:repeating-linear-gradient(90deg,transparent 0 14px,#0a1440 14px 17px),linear-gradient(90deg,#85f72c,#66e8ff,#d28aff);
+  --ink-ui:#fff;--signal:#ffe354;--trim:#55eaff;--selected:#071337;
+  --cut:clamp(12px,2.6cqh,26px);
+  --plate:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  --vents:repeating-linear-gradient(115deg,currentColor 0 7px,transparent 7px 11px);
+  --paper:repeating-linear-gradient(115deg,#66ebff 0 7px,transparent 7px 11px) top right/28% 5px no-repeat,
+    linear-gradient(130deg,#134b88 0%,#101955 38%,#070e35 38%,#101749 100%);--frame:2px solid var(--trim);
+  --edge:inset 0 2px #99ddff60,0 5px #040a30,0 0 22px #167dff4d;--curve:0;
+  --wash:linear-gradient(175deg,#ffffaa,#ffe44a 54%,#ffc124 55%,#ffad21);
+  --meter:repeating-linear-gradient(110deg,transparent 0 13px,#0a1440 13px 16px),linear-gradient(90deg,#85f72c,#66e8ff,#d28aff);
   --rule:linear-gradient(90deg,#8be952,#be89ff);
 }
 #mana .mana-screen[data-illustrated=screen]::after {background:none}
@@ -25,33 +29,67 @@ body[data-screen=title] #mana .mana-screen .mana-row {font:italic 900 clamp(22px
   & .mana-grid, & .mana-each:has(.mana-portrait) {display:grid;grid-template-columns:1fr 1fr;gap:2cqw;min-height:0;flex:1}
   & :is(.mana-cell,.mana-window:has(.mana-portrait)) {
     --suit:#aaff62;--base:#116462;
-    border:2px solid #7b92ce;border-radius:14px;min-width:0;min-height:0;opacity:1;
+    border:2px solid #7b92ce;border-radius:0;clip-path:var(--plate);min-width:0;min-height:0;opacity:1;
     filter:none;padding:2cqh 1cqw;overflow:hidden;
-    background:repeating-linear-gradient(125deg,#fff0 0 22px,#ffffff08 22px 28px),linear-gradient(165deg,var(--base),#070e36 85%);
+    position:relative;
+    background:
+      linear-gradient(112deg,transparent 24%,#ffffff14 24% 26%,transparent 26% 28%,#ffffff14 28% 36%,transparent 36%),
+      repeating-linear-gradient(0deg,#0b164733 0 1px,transparent 1px 5px),
+      radial-gradient(ellipse at 50% 38%,var(--base),#071337 77%);
+    &::after {content:"";position:absolute;inset:3% 4% auto auto;width:23%;height:1.5cqh;pointer-events:none;color:var(--suit);background:var(--vents);clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+    & [data-role=display] {
+      width:94%;padding:.1em .6em;color:#061237;text-shadow:none;
+      background:linear-gradient(110deg,transparent 0 3%,var(--suit) 3% 95%,transparent 95% 96%,var(--suit) 96% 98%,transparent 98%);
+    }
+    & [data-role=display]::before {content:none}
+
   }
   & :is([data-id=costar],.mana-window:has(img[src*="hero-1"])) {--suit:#e2acff;--base:#6132a9}
   & :is(.mana-cell[data-st=focus],.mana-window:has(.mana-badge)) {
     border-color:var(--suit);box-shadow:inset 0 0 0 3px var(--suit),inset 0 0 40px #79bbff59
   }
-  & .mana-cell:not([data-st=focus]) .mana-art {filter:saturate(.7) brightness(.74);scale:.93}
+  & .mana-cell:not([data-st=focus]) .mana-art {filter:saturate(.8) brightness(.83);scale:.95}
+  & [data-id=costar] .mana-art {transform:scale(1.07);transform-origin:center bottom}
   & :is(.mana-cell,.mana-window:has(.mana-portrait))>.mana-stack {gap:1.3cqh;width:100%;height:100%;align-items:center;justify-content:center;text-align:center}
   & .mana-portrait[data-size=xl] {flex:1;min-height:0;width:100%;height:auto;display:block;position:relative}
   & .mana-portrait[data-size=xl] .mana-art {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;background:none;border:none;border-radius:0;aspect-ratio:auto}
   & [data-role=display] {color:var(--suit);font-size:clamp(18px,min(4.5cqh,4.5cqw),54px)}
   & [data-role=body] {font:600 clamp(12px,2.25cqh,24px)/1.25 Arial,sans-serif;white-space:normal}
-  & .mana-window[data-variant=popup] {width:min(86cqw,420px);padding:3cqh;border:3px solid var(--signal);background:var(--paper);border-radius:12px;box-shadow:0 0 0 100vmax #04093594}
+  & .mana-window[data-variant=popup] {width:min(86cqw,420px);padding:3cqh;border:3px solid var(--signal);background:var(--paper);border-radius:0;clip-path:var(--plate)}
+  &:has(.mana-window[data-variant=popup]) .mana-each {filter:brightness(.48)}
   & .mana-window .mana-layers {display:none}
   & .mana-row {padding:.7em 1.5em;font:700 clamp(14px,2.8cqh,28px) Arial,sans-serif}
   & .mana-row[data-st=focus] {background:var(--wash);color:#091541}
   & .mana-row[data-st=focus] * {color:inherit;text-shadow:none}
 }
+/* Repeat the logo's diagonal cuts in the active controls and shell panels. */
+#mana .mana-screen {
+  & .mana-list>.mana-row {--cut:10px;clip-path:var(--plate);border-radius:0;font-style:italic}
+  & .mana-list>.mana-row[data-st=focus] {position:relative;padding-right:2.5em}
+  & .mana-list>.mana-row[data-st=focus]::after {
+    content:"";position:absolute;right:.45em;top:23%;height:54%;width:1.6em;
+    background:var(--vents);color:#122159;pointer-events:none;
+  }
+  &:is([data-key=pause],[data-key=controls])>:is(.mana-title,.mana-window,.mana-region),
+  &:is([data-key=result],[data-key=loading])>.mana-stack {clip-path:var(--plate)}
+}
+body[data-screen=title] #mana .mana-screen .mana-list[data-variant=menu]>.mana-row[data-st=focus] {
+  --cut:.45em;background:var(--wash);padding:.28em 2.35em .28em 1.55em;
+  box-shadow:inset 0 3px white,inset 0 -4px #ff8539;
+}
 @media(max-aspect-ratio:4/5) {
   #mana > .mana-root {inset:0;width:100%;height:100dvh}
-  #stage .st-ground.pic {background:linear-gradient(#020a29 19%,transparent 28% 64%,#020a29 76%),var(--st-pic) 92% 50%/auto 54% no-repeat #020a29;background-position:center,92% 50%!important}
+  #stage .st-ground.pic {background:linear-gradient(#020a29 19%,transparent 28% 64%,#020a29 76%),var(--st-pic) 89% 50%/auto 54% no-repeat #020a29;background-position:center,89% 50%!important}
   #mana .mana-screen[data-key=pick] {
     & .mana-grid, & .mana-each:has(.mana-portrait) {grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:2cqh}
     & [data-role=title] {font-size:clamp(20px,7cqw,36px)}
     & .mana-pips {font-size:13px}
     & [data-role=body] {font-size:14px}
   }
+}
+@media(min-aspect-ratio:1/1) {
+  #stage .st-title[data-painted] {left:2%;width:36%}
+}
+body #mana .mana-root[data-open=loading] .mana-screen[data-key=loading] .mana-loader .mana-track {
+  background:#030e31;border-radius:0;transform:skewX(-14deg);height:clamp(11px,2cqh,22px)
 }

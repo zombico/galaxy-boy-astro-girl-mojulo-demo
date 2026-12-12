@@ -1,6 +1,6 @@
 # Galaxy Boy & Astro Girl
 
-![Galaxy Boy and Astro Girl flying above the planet](assets/ui/orbit.webp)
+![Astro Girl leading Galaxy Boy above the planet](assets/ui/orbit.webp)
 
 A side-scrolling run and gun made with mojulo: pick Galaxy Boy or Astro Girl, Regular or Fully Powered, and play the Demo Level.
 

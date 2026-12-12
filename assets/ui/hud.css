@@ -6,3 +6,11 @@
 #moj-mana-hud .mana-bar[data-variant=mp] .mana-track i {background:linear-gradient(#eccfff,#ac68ff)}
 #moj-mana-hud .mana-bar[data-variant=boss] .mana-track i {background:linear-gradient(#ff9677,#f53770)}
 #moj-mana-hud .mana-hud .mana-text[data-role=display] {font-family:Arial,sans-serif;font-weight:900;font-style:italic;color:#ffe651;text-shadow:0 .06em #243197}
+#moj-mana-hud .mana-bar .mana-track {
+  --mana-slant:-13deg;transform:skewX(var(--mana-slant));border-radius:0;position:relative;
+}
+#moj-mana-hud .mana-bar .mana-track::after {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),#020d39 0 5%);
+}
+#moj-mana-hud .mana-bar[data-low=yes] .mana-track i {background:linear-gradient(#ffce68,#fe405c)}

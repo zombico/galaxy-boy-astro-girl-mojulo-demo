@@ -8,6 +8,12 @@ Play: https://zombico.github.io/galaxy-boy-astro-girl-mojulo-demo/
 
 Controls: A / D run · Space jump · S drop through a catwalk · F dash · J fire or cut (hold: charge) · Enter menu.
 
+## Decks and arenas
+
+The 15 zones use eight deck profiles. Look for exposed trusses in the antenna yard, swept ivory panels on the sky bridge, twin fans behind Bulwark and a rotating reactor behind Drake. The decks follow the existing platforms. The outdoor views retain procedural skies when the optional artwork is unavailable.
+
+Watch the deck during a charge, a shot or a blade strike. The top plates carry a moving highlight and the supports pick up softer colour. The two ultimates peak on the existing hit event.
+
 ## Upper routes
 
 Jump through a cyan platform in the antenna yard and land on it from above. In the neon market, use the upper platforms to cross a gap in smaller jumps.
@@ -22,7 +28,7 @@ The illustrations ship with the game. Playing and rebuilding require no image ge
 
 ## Rebuild the opening encounters
 
-Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the robot parts, upper routes and matching movement code. It uses the existing level HTML as a template. The build also regenerates Bulwark and Drake from Mojulo’s workbot cards, including the hashed figure files and loading sizes. Changes to the baked floor layout, boss roster or other figure assets require a full level export.
+Run `node build-gameplay.mjs ../mojulo --simulate` from this checkout with the same Mojulo branch and its control dependencies installed. The script rebuilds the opening enemy cast from the Galaxy Boy starter, checks the baked platform and crate geometry, and installs the robot parts, upper routes and matching movement code. It uses the existing level HTML as a template. The build rebakes the pilots’ helmets, necks, torsos, shoulders, waists, hips, thighs and knee folds against their original joints and preserves their existing animation clips. It also regenerates Bulwark and Drake from Mojulo’s workbot cards, including the hashed figure files and loading sizes. Changes to the baked floor layout, boss roster or other figure assets require a full level export.
 
 Use `node build-gameplay.mjs ../mojulo --check` to check for drift without writing. Add `--simulate` to play all four pilot and mode combinations with Mojulo's side-map bot. The check requires a Drake defeat with lives left and a clear first charge. Separate movement checks visit each of the three upper routes with all four configurations without enemies. The bot exercises the common traversal route and basic attacks. It does not optimize the full-power abilities.
 
@@ -37,3 +43,46 @@ Serve this directory over HTTP and open [combat-room.html](combat-room.html). Th
 The room uses scripted inputs. Its stationary patrol bot has 60 HP for the three-cut string and 30 HP for ranged shots. Dash demonstrations remove the target. These changes only apply inside the room. Normal runs use the original enemies and the new pilot rim lighting.
 
 Choose the full suit to see Galaxy Shot and Galaxy Crush for Galaxy Boy, or Crescent Wave, Lightning Step, Moondragon and Astral Severance for Astro Girl. For either ultimate, pause around frame 51 and step forward to see the hit. Only the ultimate replay fills the meter in advance. The Moondragon replay hides the overhead deck so you can see the entire ascent. [combat-takes.mjs](combat-takes.mjs) sets the inputs and framing for each replay.
+
+Choose **Astro Girl → Metal contact** in either suit to scrape the raised deck without a target. Step through frames 14–24 to see the blade meet the edge. In **Three cuts**, compare the patrol bot after the first and second hits around frames 22 and 40. The damaged plates keep their glowing seams as the robot moves.
+
+Choose **Helmet study** to inspect the open necklines, helmets and shoulder joints of both suits. Drag **View angle** from the side to the front, including while paused.
+
+Choose **Movement study** in the combat room for a four-second replay of idle, acceleration, braking, turns, a running jump, landing and dash. Pick either pilot and suit. Pause and step to compare the same input frame. The camera tracks the pilot during this replay.
+
+In **Movement study**, watch Astro Girl's ponytails through the reversal, landing and dash. The ties stay attached to the helmet while the lengths follow with a delay. Both suits use the same motion layer.
+
+Choose **First charge** to see Galaxy Boy brace his cannon and absorb the shot. In **Three cuts**, Astro Girl reverses her shoulders on the second strike and leans farther into the third. **Wall kick** follows either pilot through a short jump, slide and push-off. Try stopping at the lip of a platform in the game to see the balance pose.
+
+Select Astro Girl and **Metal contact** to review the wrist and shoulder response, local reflected light and camera impulse. In gameplay, contact sounds share the game's audio level and mute control. Reduced motion removes the impulse and softens the flash.
+
+In **Metal contact**, watch the striped fabric marker and grit near Astro Girl’s feet. The deck responds to scrapes, hard landings and blasts. Scenery is decorative and leaves the platform boundaries unchanged.
+
+## Offline game and saber preview
+
+With the matching Mojulo checkout alongside this repository, run `node build-gameplay.mjs ../mojulo`, then `node build-ui.mjs ../mojulo`, then `node build-offline.mjs`. Open the generated Galaxy-Boy-Astro-Girl.html in a modern WebGL 2 browser with gzip DecompressionStream support. The offline build embeds the level, both skies, figures, menus and music. Keyboard controls remain available if the browser blocks gamepad input.
+
+The gameplay rebuild also refreshes the arc, blade trail, charged wave and directional contact marks from Mojulo. In the hosted combat room, choose Astro Girl and Three cuts. Replay in Regular and Fully Powered with the same camera. The charged Crescent Wave is available in Fully Powered.
+
+## Relay City playtest — the Antenna Yard
+
+The first optional high route has a rail carriage and an electrical strip.
+Board when the carriage is coming towards you. Ride to the right stop and
+jump to the clear edge of the far deck. Amber means the gap is charging.
+Jump the discharge or wait until it cools. Press S to return to the roof.
+
+Run `node build-offline.mjs ../Antenna-Yard.html --yard` for a playtest
+entrance on the first catwalk after pilot selection. Omit --yard for the
+normal starting roof. Both use the same level. The simulation samples 22
+arrival times per pilot configuration, with enemies removed for traversal.
+
+The opening side map lives in Mojulo's control/lib/graph/gameworld/side-map/opening.js.
+For another world, place a gantry above a continuous floor. Give a horizontal
+shuttle a travel distance in metres, seconds per leg and dwell per stop.
+On a fixed deck use pulse with a local offset and width in metres and
+rest, warning, active and cool durations in seconds. Keep at least one metre
+clear at each end. The rail path reserves its entire width.
+
+The eight rows in recipe/campaign.json are design slots. Only the opening
+has game content. Run `node check-campaign.mjs ../mojulo` to exercise
+selection and unlock rules independently of the current demo menu.

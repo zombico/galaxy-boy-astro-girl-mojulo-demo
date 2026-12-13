@@ -20,6 +20,7 @@
 <section>
 <button id="pause">Pause</button><button id="step">Step +1</button>
 <label>Playback<select id="speed"><option value="1">1×</option><option value=".5" selected>½×</option><option value=".25">¼×</option></select></label>
+<label hidden id="orbit">View angle<input style="display:block;accent-color:#6df9eb" id="angle" type="range" min="0" max="105" value="46"></label>
 <output id="status" aria-live="off"></output>
 </section>
 <p>Recorded inputs on the antenna yard. Pause and step through individual frames at 60 ticks per second. The target stays still. Ultimate replays start with a full meter.</p>
@@ -31,11 +32,11 @@ const [pilot,suit,action,look,go,level,loading,pause,step,speed,status] =
   'pilot suit action look go level loading pause step speed status'.split(' ').map(byId);
 function options() {
   const previous=action.value, saber=pilot.value==='costar', full=!!suit.value;
-  const choices = saber ? [['combo','Three cuts'],['air','Air cut']] : [['tap','Tap shot'],['green','First charge'],['gold','Gold charge']];
+  const choices = saber ? [['combo','Three cuts'],['scrape','Metal contact'],['air','Air cut']] : [['tap','Tap shot'],['green','First charge'],['gold','Gold charge']];
   if (full) choices.push(saber ? ['wave','Crescent wave'] : ['galaxy','Galaxy Shot']);
   if (full && saber) choices.push(['dive','Lightning Step'],['rise','Moondragon']);
   if (full) choices.push(['ultimate',saber?'Astral Severance':'Galaxy Crush']);
-  choices.push(['dash','Ground dash']);
+  choices.push(['stride','Movement study'],['wall','Wall kick'],['dash','Ground dash'],['portrait','Helmet study']);
   if (saber || full) choices.push(['boost','Air dash']);
   action.replaceChildren(...choices.map(([id,name])=>new Option(name,id)));
   if (choices.some(([id])=>id===previous)) action.value=previous;
@@ -50,6 +51,8 @@ function load() {
   url.searchParams.set('room','combat'); url.searchParams.set('pilot',pilot.value+suit.value); url.searchParams.set('look',look.value);
   const clip=action.value, saber=pilot.value==='costar';
   const replay=take(clip,saber);
+  byId('orbit').hidden=clip!=='portrait';
+  movie=null;
   clearInterval(timer);
   url.searchParams.set("take",++run); level.src=url;
   const started=performance.now();
@@ -61,7 +64,7 @@ function load() {
     const clean=w.document.createElement("style");
     clean.textContent="body > :not(#wrap), #wrap > :not(#c){display:none!important}";
     w.document.head.append(clean);
-    w.combatLab.select(pilot.value+suit.value,replay.distance);
+    w.combatLab.select(pilot.value+suit.value,replay.distance,clip);
     movie={w,clip,...replay};
     loading.hidden=true; step.disabled=pause.disabled=false;
     tick=0; elapsed=0; last=performance.now(); running=true; pause.textContent='Pause';
@@ -74,7 +77,8 @@ function draw(n) {
     if (clip==='ultimate' && tick===7) w.combatLab.prime();
     w.__mojCapture.step({dt:1/60,draw:false,input:input(tick++)});
   }
-  w.combatLab.draw(...view);
+  if (clip==='portrait') w.combatLab.draw(...view,false,Number(byId('angle').value));
+  else w.combatLab.draw(...view);
   status.value='Frame '+tick+' / '+end;
   if (tick===end) { running=false; pause.textContent='Replay'; step.disabled=true; }
 }
@@ -91,6 +95,7 @@ pause.onclick=()=>{
   if(running) { last=performance.now(); frame=requestAnimationFrame(play); }
 };
 step.onclick=()=>{ if(running) pause.click(); draw(1); };
+byId('angle').oninput=()=>{if(movie?.clip==='portrait') draw(0);};
 pilot.onchange=suit.onchange=options;
 look.onchange=action.onchange=go.onclick=load;
 options();

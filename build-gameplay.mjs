@@ -1,5 +1,5 @@
 // Refresh the encounter layer of this baked level. Keep the existing geometry,
-// pilot assets, player rules, audio, camera and shell. Run from the demo root.
+// pilot animations, player rules, audio, camera and shell. Run from the demo root.
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -17,6 +17,7 @@ const { hostileCast } = await graph('gameworld/foes');
 const { composeExtras } = await graph('gameworld/stage-figures');
 const { sideMapBossCast } = await graph('gameworld/side-map/boss-cast');
 const { sideMapOf } = await graph('gameworld/side-map/scene');
+const { deckScript } = await graph('scene/channels/controllable/deck-view');
 const { botTrimScript } = await graph('scene/channels/controllable/bot-trim');
 
 const { panoramaScript } = await graph('scene/channels/controllable/panorama-view');
@@ -67,6 +68,50 @@ const marker = 'function __syncEntity(e, dt) {';
 const hook = 'if (m.userData.toonKey) __toonKeyOf(e, m);';
 const call = ' __botTrim(THREE, e, m);';
 let html = original.slice(0, start) + JSON.stringify(entities) + original.slice(end);
+// Rebuild the head, neck, arms and armoured core. Retain the shipped takes, attachments and body scale.
+const { herobotSpec } = await graph('gameworld/herobots');
+const { heroFigure } = await graph('worlds/world-scene');
+const { pageFigures } = await graph('scene/channels/controllable/index');
+for (const {id} of pilots) {
+  const old=html.match(new RegExp('assets/figures/'+id+'-[a-f0-9]{8}[.]json'))[0];
+  const data=readFileSync(old), fig=JSON.parse(data);
+  const hero=herobotSpec(id.startsWith('hero')?'galaxy-boy':'astro-girl',{full:id.endsWith('-full')});
+  const baked=await heroFigure(id,{hero},{pilot:true,cel:true});
+  const fresh=pageFigures({pilot:baked}).figs.pilot;
+  if (fresh.flightVisor) fig.flightVisor=true;
+  else delete fig.flightVisor;
+  for (const joint of ['head','neck','torso','pelvis','lumbar','clavicleR','clavicleL','upperArmR','upperArmL','foreArmR','foreArmL','elbowFoldR','elbowFoldL']) {
+    const i=fig.bones.findIndex(b=>b.id===joint), j=fresh.bones.findIndex(b=>b.id===joint);
+    assert.ok(i>=0 && j>=0);
+    assert.deepEqual(fig.bones[i],fresh.bones[j]);
+    fig.parts[i]=fresh.parts[j];
+  }
+  // Map the seam by name. The original base rig has additional fold bones.
+  assert.ok(fresh.hipSkin);
+  fig.skinParts=true; fig.hipSkin=true;
+  if (fresh.tailLocks) fig.tailLocks=fresh.tailLocks;
+  else delete fig.tailLocks;
+  const remap=fresh.bones.map(b=>fig.bones.findIndex(old=>old.id===b.id));
+  for (const [i,b] of fig.bones.entries()) {
+    if (!/^(pelvis|thigh[RL]|hipFold[RL]|kneeFold[RL])$/.test(b.id)) continue;
+    const j=fresh.bones.findIndex(v=>v.id===b.id);
+    const part=fresh.parts[j];
+    if (!part) { assert.ok(b.id.startsWith('hipFold')); fig.parts[i]=null; continue; }
+    const indices=Buffer.from(part.jnt,'base64');
+    for(let k=0;k<indices.length;k++) {
+      const index=remap[indices[k]];
+      assert.ok(index>=0 && index<256);
+      indices[k]=index;
+    }
+    fig.parts[i]={...part,jnt:indices.toString('base64')};
+  }
+  const json=JSON.stringify(fig);
+  const path='assets/figures/'+id+'-'+createHash('sha256').update(json).digest('hex').slice(0,8)+'.json';
+  if (process.argv.includes('--check')) assert.equal(readFileSync(path,'utf8'),json);
+  else writeFileSync(path,json);
+  assert.ok(html.includes(old+'":'+data.length));
+  html=html.replace(old+'":'+data.length,path+'":'+Buffer.byteLength(json)).replaceAll(old,path);
+}
 // Repack the two independent workbot rigs and refresh the loader's byte counts.
 const { workbotFigure } = await graph('workbots/index');
 for (const id of ['mini-bulwark','boss-drake']) {
@@ -99,6 +144,8 @@ for (const [i, zone] of camera.zones.entries()) {
 const { sideMapPlay } = await graph('gameworld/side-map/play');
 const resolved = sideMapPlay(map.layout, { stature: 1.67 }).camera;
 for (const [i, zone] of camera.zones.entries()) {
+  delete zone.deck;
+  if(resolved.zones[i].deck) zone.deck=resolved.zones[i].deck;
   delete zone.panorama;
   const p = resolved.zones[i].panorama;
   if (p) zone.panorama = { ...p, image: 'sky/' + p.theme + '.webp' };
@@ -114,10 +161,10 @@ replaceBuilder(buildRulesPlatform, ',\nfunction buildWall(E)');
 replaceBuilder(buildSideMap, '\n]);\n' + prefix);
 const tick = '    for (const e of __world.entities) __syncEntity(e, dt);';
 html = html.replace(/\/\* gantries start \*\/[\s\S]*?\/\* gantries end \*\/\n/, '')
-  .replace('    __updateGantries();\n' + tick, tick);
+  .replace('    __updateGantries(); __updateDecks();\n' + tick, tick).replace('    __updateGantries();\n' + tick, tick);
 assert.equal(html.split(tick).length, 2);
-html = html.replace('/* bot trim start */', () => '/* gantries start */\n' + panoramaScript() + gantryScript() + '/* gantries end */\n/* bot trim start */')
-  .replace(tick, '    __updateGantries();\n' + tick);
+html = html.replace('/* bot trim start */', () => '/* gantries start */\n' + panoramaScript() + deckScript() + gantryScript() + '/* gantries end */\n/* bot trim start */')
+  .replace(tick, '    __updateGantries(); __updateDecks();\n' + tick);
 
 const { crushViewScript } = await graph('scene/channels/controllable/crush-view');
 const crushStart = html.indexOf('// GALAXY CRUSH SEEN (crush-view.js)');
@@ -129,6 +176,11 @@ const rockStart=html.indexOf('// THE ROCK (rock-view.js)');
 const rockEnd=html.indexOf('\n',html.indexOf('stepControllable = (dt, inputOverride) => { __rockStep0',rockStart));
 assert.ok(rockStart>0 && rockEnd>rockStart);
 html=html.slice(0,rockStart)+rockScript().trim()+html.slice(rockEnd);
+const { shotLightScript } = await graph('scene/channels/controllable/shot-light-view');
+const lightStart=html.indexOf('// ── THE SHOT LIGHT ──');
+const lightEnd=html.indexOf('\n',html.indexOf('window.__mojCtrl.shotLight =',lightStart));
+assert.ok(lightStart>0 && lightEnd>lightStart);
+html=html.slice(0,lightStart)+shotLightScript({decks:true,more:'__combat.lights'}).trim()+html.slice(lightEnd);
 // Keep the presentation hooks in sync with the side-map channel.
 const { combatViewScript } = await graph('scene/channels/controllable/combat-view');
 function hookOnce(anchor, upgraded) {
@@ -136,11 +188,86 @@ function hookOnce(anchor, upgraded) {
   assert.equal(html.split(anchor).length, 2, 'Missing or repeated combat hook ' + anchor);
   html = html.replace(anchor, () => upgraded);
 }
+// Refresh the slash shaders and hit metadata together. Keep the exported
+// level's animation and combat hooks around the shared blade sampler.
+const { controllableChannelScript } = await graph('scene/channels/controllable/index');
+const { buildCombatMelee } = await graph('worlds/controllable/combat-melee');
+const fresh = controllableChannelScript(pilots, null, {});
+function refreshBlock(source, left, right) {
+  const range = text => {
+    const a = text.indexOf(left), b = text.indexOf(right, a + left.length);
+    assert.ok(a >= 0 && b > a, 'Missing saber section ' + left);
+    return [a,b];
+  };
+  const [a,b] = range(html);
+  html = html.slice(0,a) + source.slice(...range(source)) + html.slice(b);
+}
+refreshBlock(buildCombatMelee.toString(), 'const clashZ = P.eye', 'const mst = matchStat(state, e.id);');
+refreshBlock(fresh, 'const __SLASH = ', 'const __slashUp = ');
+refreshBlock(fresh, 'function __waveMat(L)', 'const __waveAt = ');
+refreshBlock(fresh, 'const __TRAIL = ', 'const __stA = ');
+const swings = "  for (const e of __world.entities) if (e.rule && e.rule.moveset && e.rule.strike === 'melee'";
+hookOnce(swings, '  __cuts.draw(__world);\n' + swings);
+for (const marker of ['const __cuts=', 'const __slashSurface=', 'function __trailMake(e)', '__cuts.draw(__world);', 'swing,size:Math.max(']) {
+  assert.equal(html.split(marker).length, 2, 'Missing or repeated saber hook ' + marker);
+}
+hookOnce('const up = !!(e.lastShot && __world.time - e.lastShot.t < __BUSTER_RAISE);','const up = !!(fig.hipSkin && e.busterOn) || !!(e.lastShot && __world.time - e.lastShot.t < __BUSTER_RAISE);');
+hookOnce('vToonN = normalize(mat3(modelMatrix) * normal);',
+  '\\n#ifdef USE_SKINNING\\n  vToonN = normalize(mat3(modelMatrix) * objectNormal);\\n#else\\n  vToonN = normalize(mat3(modelMatrix) * normal);\\n#endif\\n');
+// The baked template predates per-part skinning. Let the usual pose loop
+// drive dummy bones in place of the few meshes sharing the hip seam.
+hookOnce('function __makeRigGroup(fig, b) {',`function __makeRigGroup(fig, b) {
+  const skinMeshes = [];`);
+hookOnce('    geo.computeBoundingSphere();\n    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));\n    if (fig.toon && part.colS) mesh.material = __toonMat(mesh.material, group);',
+`    geo.computeBoundingSphere();
+    const skin = fig.skinParts && part.jnt && part.wq;
+    if (skin) {
+      geo.setAttribute('skinIndex', new THREE.BufferAttribute(decodeU8(part.jnt), 4));
+      geo.setAttribute('skinWeight', new THREE.BufferAttribute(decodeU8(part.wq), 4, true));
+    }
+    const mesh = new (skin ? THREE.SkinnedMesh : THREE.Mesh)(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    if (fig.toon && part.colS) mesh.material = __toonMat(mesh.material, group);`);
+
+hookOnce('    group.add(mesh);\n    return mesh;\n  });\n  scene.add(group);',`    group.add(mesh);
+    if (skin) {
+      mesh.raycast = function () {};
+      skinMeshes.push(mesh);
+      return null;
+    }
+    return mesh;
+  });
+  if (skinMeshes.length) {
+    for (let i=0; i<boneMeshes.length; i++) if (!boneMeshes[i]) {
+      const bone = new THREE.Bone();
+      bone.matrixAutoUpdate = false;
+      group.add(bone);
+      boneMeshes[i] = bone;
+    }
+    const skeleton = new THREE.Skeleton(boneMeshes, boneMeshes.map(() => new THREE.Matrix4()));
+    for (const mesh of skinMeshes) mesh.bind(skeleton, new THREE.Matrix4());
+  }
+  scene.add(group);`);
 html = html.replace(/\/\* combat start \*\/[\s\S]*?\/\* combat end \*\/\n/, '');
 hookOnce('/* gantries start */', '/* combat start */\n'+combatViewScript(true)+"const __roomInk = new URLSearchParams(location.search).get('room') === 'combat' && new URLSearchParams(location.search).get('look') === 'ink';\n"+'/* combat end */\n/* gantries start */');
-hookOnce("if (typeof __inkBuild === 'function') __inkRigPart", "if ((__roomInk || !__combat.light(mesh, b.figure)) && typeof __inkBuild === 'function') __inkRigPart");
+const { impactInit, impactTick } = await graph('scene/channels/controllable/impact-view');
+const blastStart = html.indexOf('function __blast(at,');
+const ringsStart = html.indexOf('  const rings = [];', blastStart);
+if (ringsStart > blastStart) {
+  const sparksStart = html.indexOf('  // (sparks:', ringsStart);
+  assert.ok(blastStart > 0 && sparksStart > ringsStart && sparksStart < html.indexOf('__blasts.push', blastStart));
+  html = html.slice(0,ringsStart) + html.slice(sparksStart);
+}
+html = html.replace(/^  (?:const impact = __mountImpact.*\n  )?__blasts.push.*$/m,
+  '  '+impactInit+'\n  __blasts.push({ g, born, L, size, halo, deep, mid, core, impact, sparks });');
+html = html.replace(/^    (?:for \(const R of B.rings|B\.impact\(u\)).*$/m, '    '+impactTick);
+assert.ok(html.includes(impactInit) && html.includes(impactTick));
+html = html.replace("if ((__roomInk || !__combat.light(mesh, b.figure)) && typeof __inkBuild === 'function') __inkRigPart", "if (typeof __inkBuild === 'function') __inkRigPart");
+hookOnce("if (typeof __inkBuild === 'function') __inkRigPart", "if ((__roomInk || !__combat.light(mesh, b.figure)) && !skin && typeof __inkBuild === 'function') __inkRigPart");
 hookOnce('__syncRigEntity(e, m, rigFig, dt);', '__syncRigEntity(e, m, rigFig, dt); if (rigFig.fig.workbot) __workMotion(THREE, e, rigFig);');
+hookOnce('  if (c.roll) camera.rotateZ(-c.roll);','  __combat.shift(camera);\n  if (c.roll) camera.rotateZ(-c.roll);');
 hookOnce('    __updateFx();', '    __combat.tick(__bodies);\n    __updateFx();');
+hookOnce('  for (const [q, w] of [[T.blade', '  if (live && (e.mvMove || e.saberOut)) __combat.blade(e, __stA, __stB);\n  for (const [q, w] of [[T.blade');
+hookOnce('    __updateProjectiles();', '    __updateProjectiles();\n    __combat.finish(__updateDecks.terminals);');
 hookOnce('__TRAIL.wheel : __TRAIL.life;', '__TRAIL.wheel : (e.mvRole === "finisher" ? .29 : e.rule.starSaber ? .23 : .19);');
 // A replay only needs the chosen rig and the stationary target. Avoid loading
 // all the other figures and allocating their ink geometry on every restart.
@@ -157,10 +284,14 @@ html = html.replace(/  \/\* room start \*\/[\s\S]*?\/\* room end \*\/\n/, '');
 hookOnce('  window.__mojCapture = {', `  /* room start */
   const yard = __world.camera.rule.zones.findIndex(z=>z.panorama?.theme==='relay');
   const zone = __world.camera.rule.zones[yard];
-  const start = zone.gantry[1].s0+1;
+  let start = zone.gantry[1].s0+1;
   const floor = zone.panorama.floors.find(([a,b])=>start>=a && start<b)[3];
   window.combatLab = {
-    select(id, distance) {
+    select(id, distance, clip) {
+      if (clip==='scrape' || clip==='wall') {
+        const step=zone.deck.spans.find(([a,b,base,z])=>a>start && z>floor+.6);
+        if (step) start=step[0]-1.12;
+      }
       __msParamsHooked = true;
       __applyMatchParams({pilot:id});
       const p = __world.byId[__world.pilotId];
@@ -173,21 +304,24 @@ hookOnce('  window.__mojCapture = {', `  /* room start */
         e.rule = { type:'none' };
         delete e.weapon; e.ambientRule = e.rule;
         e.transform.pos = [0,start+distance,floor+.012];
-        e.body.hp = distance < 2 ? 60 : 30;
+        e.hpMax = e.body.hp = distance < 2 ? 60 : 30;
       }
     },
     prime() {
       const state = __world.byId[__world.pilotId].crush;
       if (state) state.fill=1;
     },
-    draw(offset,height,width,clearOverhead=false) {
+    draw(offset,height,width,clearOverhead=false,degrees=0) {
       if (clearOverhead) for (const obj of scene.children) {
         if (obj.name.startsWith("gantry-")) obj.visible=false;
       }
-      const y=start+offset, z=floor+height;
+      const pos=__world.byId[__world.pilotId].transform.pos;
+      const y=offset===null ? pos[1] : start+offset, z=offset===null ? floor+height+.78*(pos[2]-floor) : floor+height;
       camera.up.set(0,0,1);
-      camera.position.set(12,y,z+.38);
+      const a=degrees*Math.PI/180;
+      camera.position.set(12*Math.cos(a),y+12*Math.sin(a),z+.38);
       camera.lookAt(0,y,z);
+      __combat.shift(camera);
       camera.fov=360/Math.PI*Math.atan(width/(24*camera.aspect));
       camera.updateProjectionMatrix();
       window.__mojCrush.tick();
@@ -205,25 +339,39 @@ if (process.argv.includes('--simulate')) {
   const ground = groundOf(play.colliders, -1e4);
   const routes = camera.zones.filter(z => z.gantry);
   assert.deepEqual(routes.map(z => z.gantry.length), [3, 3, 8]);
-  for (const { gantry: decks } of routes) for (const pilot of pilots) {
+  for (const { gantry: decks } of routes) for (const pilot of pilots) for (let phase=0; phase<(decks.some(d=>d.shuttle) ? 22 : 1); phase++) {
     const start = decks[0].s0 - 1.95;
     const world = engine.createWorld({
       entities: [{ id: 'hero', pilotable: true, rule: pilot.rule, body: { type: 'none' },
         transform: { pos: [0, start, ground([0, start, decks[0].top]) + .01], heading: Math.PI / 2 } }],
       camera, pilot: 'hero', colliders: play.colliders,
     });
+    world.time = phase * .25;
     const hero = world.byId.hero, seen = new Set();
     let airAt = Infinity, boostUntil = 0, usedAir = false;
-    for (let frame = 0; frame < 520; frame++) {
+    for (let frame = 0; frame < 900; frame++) {
       const [, s, z] = hero.transform.pos;
-      const i = decks.findIndex(d => s >= d.s0 && s < d.s1 && Math.abs(z - d.top) < .03);
+      const spans = decks.map(d => {
+        const dx = d.shuttle ? engine.shuttleOffset(d.shuttle, world.time) : 0;
+        return { ...d, s0:d.s0+dx, s1:d.s1+dx };
+      });
+      const i = spans.findIndex(d => s >= d.s0 && s < d.s1 && Math.abs(z - d.top) < .03);
       if (i >= 0 && hero.grounded) {
         seen.add(i);
         if (i === decks.length - 1) break;
       }
-      const gap = i >= 0 && decks[i+1] ? decks[i+1].s0 - decks[i].s1 : 0;
-      const left = i >= 0 ? decks[i].s1 - s : Infinity;
-      const long = gap > 4;
+      const gap = i >= 0 && spans[i+1] ? spans[i+1].s0 - spans[i].s1 : 0;
+      const left = i >= 0 ? spans[i].s1 - s : Infinity;
+      // Wait near the lip for the launch or arrival dock. A timed
+      // crossing never silently upgrades a regular jump to a dash.
+      const dock = spans[i+1]?.shuttle || spans[i]?.shuttle;
+      const arriving = i >= 0 && spans[i+1]?.shuttle;
+      const wait = arriving ? engine.shuttleOffset(arriving,world.time+.65) > .11 : gap > 2.12;
+      if (dock && i >= 0 && hero.grounded && left < .88 && wait) {
+        engine.stepWorld(world, {}, 1/60, { ground });
+        continue;
+      }
+      const long = !dock && gap > 4;
       const jump = frame === 4 || (gap > .1 && left < (long ? .44 : .88) && hero.grounded);
       if (jump && long) {
         if (pilot.rule.dash.air) airAt = frame + 24;
@@ -234,7 +382,7 @@ if (process.argv.includes('--simulate')) {
       engine.stepWorld(world, { strafe: frame < 3 ? 0 : 1, jump, jumpHeld: true, boost }, 1/60, { ground });
       if (hero.dashAir && hero.dashT > 0) usedAir = true;
     }
-    assert.equal(seen.size, decks.length, pilot.id + ' missed a deck at ' + start);
+    assert.equal(seen.size, decks.length, pilot.id + ' missed a deck at ' + start + ' phase ' + phase);
     assert.equal(world.sideFalls, 0);
     if (decks.some(d => d.delay)) {
       assert.equal(Object.keys(world.camera._deckTimes).length, 4);

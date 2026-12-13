@@ -1,0 +1,13 @@
+{
+  "opening": { "id": "relay-city", "boss": "drake", "mini": "bulwark" },
+  "worlds": [
+    { "id": "verdant-engine", "boss": "thorn-regent", "reward": "seed-bloom" },
+    { "id": "cryogenic-foundry", "boss": "polar-mammoth", "reward": "frost-shard" },
+    { "id": "solar-caravan", "boss": "helio-jackal", "reward": "solar-rush" },
+    { "id": "abyssal-archive", "boss": "abyss-manta", "reward": "pressure-wave" },
+    { "id": "gravity-cathedral", "boss": "orbit-seraph", "reward": "gravity-well" },
+    { "id": "emberworks", "boss": "magma-golem", "reward": "molten-core" },
+    { "id": "tempest-spire", "boss": "cyclone-raptor", "reward": "vortex-drive" },
+    { "id": "prism-observatory", "boss": "prism-lynx", "reward": "mirror-ray" }
+  ]
+}

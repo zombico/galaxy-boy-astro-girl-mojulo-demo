@@ -86,3 +86,31 @@ clear at each end. The rail path reserves its entire width.
 The eight rows in recipe/campaign.json are design slots. Only the opening
 has game content. Run `node check-campaign.mjs ../mojulo` to exercise
 selection and unlock rules independently of the current demo menu.
+
+## Game bible
+
+Start with [the design decisions](GAME-BIBLE.md) and [the campaign roster](recipe/campaign.json).
+Run `node build-bible.mjs ../mojulo ../Relay-City-Bible.html` on Node 22.15+ with the gameplay checkout used above.
+If that checkout predates Game Bible Studio, fetch its pinned book modules once with
+`git -C ../mojulo fetch origin b8276ebededa9119db75788214482eb305a70e1e`.
+The builder reads those four files in memory, keeping the active gameplay checkout intact.
+The PNG sheets under docs/bible are concepts. The JPGs show the rendered model and game.
+
+### Inspect the Line Runner
+
+Run `node inspect-carriage.mjs ../mojulo ../Line-Runner.html` from this directory.
+The offline viewer uses the level's embedded Three.js modules and the same
+carriage builder as the game. Drag to orbit, zoom to inspect the bogies and
+toggle the rail or wireframe. Use Land to load the springs, enable Sound for the stops and choose quarter speed to inspect the wheels. The yard playtest
+uses the live shuttle clock and reverses the arrows at each dock.
+Run `node check-carriage.mjs ../mojulo` to check the animated mesh, wheel travel and docking cues against the embedded renderer.
+
+Run `python check-pilot.py` from this directory with Python Playwright and Chromium installed. Set `CHROMIUM` for a custom browser path or `CAPTURE` for an existing screenshot directory. The check uses a simulated standard gamepad and the real relay in the combat room. It covers both pilots in both forms, followed by an injected lethal hit to verify life loss and respawn.
+
+For the optional AY-02F Renewal Cell study, run `node check-renewal.mjs` and `node build-offline.mjs Renewal-Cell.html --renewal`. This starts Antenna Yard one segment short. Take the lower roof past the gunner to the mint cross below the far end of the relay. The default game and ordinary yard export keep their original spawn health and item layout.
+
+### Ground current review
+
+Run `node build-offline.mjs Yard.html --renewal` to try the Antenna Yard warning with the optional Renewal Cell. Run `node build-offline.mjs Drake.html --drake` separately to enter the summit after pilot selection. The boss study alternates fire volleys and floor attacks. Ordinary exports retain the standard boss. Use `node check-relay.mjs ../mojulo` to exercise the four pilot configurations against the isolated floor attack.
+
+For the section 04 Bulwark study, use `node build-offline.mjs Bulwark.html --bulwark` on its own. After pilot selection the game starts inside the foundry. Dodge the overhead rock and watch the shutters above the treads. Cyan gives you one enhanced hit. Back away when the strip turns amber. Run `node check-bulwark.mjs ../mojulo` for the isolated timing checks. The standard campaign keeps the original encounter.

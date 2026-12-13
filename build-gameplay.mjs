@@ -35,6 +35,10 @@ const entities = JSON.parse(original.slice(start, end));
 const pilots = entities.filter(e => e.pilotable);
 assert.deepEqual(pilots.map(e => e.id), ['hero', 'costar', 'hero-full', 'costar-full']);
 
+for (const p of pilots) {
+  assert.equal(p.rule.stomp.mercy, 1);
+  p.rule.mercy = p.pilotRule.mercy = p.rule.stomp.mercy;
+}
 const game = readGameworld({ id: 'gba', name: 'Galaxy Boy & Astro Girl', ...platformerGame({ pole: 'galaxy-boy' }).words });
 const [stage] = gameStages(game);
 const refs = Object.fromEntries(Object.keys(game.foes).map(k => [k, 'gba-foes-' + k]));
@@ -158,6 +162,10 @@ function replaceBuilder(builder, next) {
   html = html.slice(0,a) + builder.toString() + html.slice(b);
 }
 replaceBuilder(buildRulesPlatform, ',\nfunction buildWall(E)');
+const { buildCombatRanged } = await graph('worlds/controllable/combat-ranged');
+replaceBuilder(buildCombatRanged, ",\nfunction buildCombatMelee(E)");
+const { buildFoe } = await graph("worlds/controllable/foe");
+replaceBuilder(buildFoe, ",\nfunction buildVanish(E)");
 replaceBuilder(buildSideMap, '\n]);\n' + prefix);
 const tick = '    for (const e of __world.entities) __syncEntity(e, dt);';
 html = html.replace(/\/\* gantries start \*\/[\s\S]*?\/\* gantries end \*\/\n/, '')
@@ -193,6 +201,8 @@ function hookOnce(anchor, upgraded) {
 const { controllableChannelScript } = await graph('scene/channels/controllable/index');
 const { buildCombatMelee } = await graph('worlds/controllable/combat-melee');
 const fresh = controllableChannelScript(pilots, null, {});
+const { refreshPilot } = await import("./refresh-pilot.mjs");
+html = await refreshPilot(html, graph, load);
 function refreshBlock(source, left, right) {
   const range = text => {
     const a = text.indexOf(left), b = text.indexOf(right, a + left.length);

@@ -8,8 +8,11 @@ const read=path=>readFileSync(path,'utf8');
 const data=path=>'data:'+(path.endsWith('.wav')?'audio/wav':'image/webp')+';base64,'+readFileSync(path).toString('base64');
 const levelPath='levels/gba-level-first-0.html';
 let level=read(levelPath);
+if(process.argv.includes('--bulwark')) level=(await import('./bulwark-study.mjs')).bulwarkStudy(level);
+if(process.argv.includes('--drake')) level=(await import('./drake-study.mjs')).drakeStudy(level);
 // Optional playtest entrance. The default game still opens at the landing roof.
-if(process.argv.includes('--yard')){
+const renewal=process.argv.includes('--renewal');
+if(renewal || process.argv.includes('--yard')){
   const hook = '__applyMatchParams(p);';
   assert.equal(level.split(hook).length,2);
   level=level.replace(hook,hook+`
@@ -25,20 +28,11 @@ if(process.argv.includes('--yard')){
         __world.yardEntered=true;
       }`);
 }
-// Some browsers deny the Gamepad API in a local srcdoc. Keep keyboard and
-// touch input working without repeatedly polling a denied API.
-level=level.replaceAll('navigator.getGamepads()', 'window.readLocalPads()')
-  .replace('</head>', `<script>
-window.readLocalPads=function(){
-  try{return navigator.getGamepads?.()||[]}
-  catch(e){
-    if(e.name!=='SecurityError')throw e;
-    window.readLocalPads=()=>[];
-    return [];
-  }
-};
-</script></head>`);
-assert.ok(level.includes('window.readLocalPads=function'));
+if(renewal){
+  const {renewalStudy}=await import('./renewal-study.mjs');
+  level=renewalStudy(level).replace('__world.yardEntered=true;', '__world.yardEntered=true; __busState.vars.energy=24;');
+}
+assert.ok(level.includes('window.__mojReadPads = '));
 const packs={};
 for(const [url] of level.matchAll(/\.\.\/assets\/(?:geometry|figures)\/[\w-]+\.json/g)){
   if(packs[url])continue;

@@ -1167,7 +1167,21 @@ body #mana .mana-root[data-open=loading] .mana-screen[data-key=loading] {
 <div id="playtag">playtest · nothing is saved</div>
 <details id="debug"><summary>debug</summary><div class="body" id="debugBody"></div></details>
 <div id="toast" role="status"></div>
-<script>
+<script>window.__mojReadPads = function livePads() {
+  try {
+    const pads = navigator.getGamepads?.() || [];
+    if (Array.from(pads).some(p => p?.connected)) return pads;
+  } catch (err) {
+    if (err.name !== 'SecurityError') throw err;
+  }
+  try {
+    if (window.parent !== window) return window.parent.__mojReadPads?.() || [];
+  } catch (err) {
+    if (err.name !== 'SecurityError') throw err;
+  }
+  return [];
+};
+
 const __mojStage = (cfg => { const stage = (function playStageRuntime(cfg) {
   const S = cfg.stage, root = document.createElement('div');
   root.id = 'stage';
@@ -3161,7 +3175,7 @@ const __manaHostK = (function buildManaHost() {
       const now = rt.state().screen, opened = now !== shown;
       shown = now;
       let did = false;
-      const pads = pad && typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : [];
+      const pads = pad && typeof navigator !== 'undefined' && navigator.getGamepads ? (typeof window !== 'undefined' && window.__mojReadPads ? window.__mojReadPads() : navigator.getGamepads()) : [];
       if (!now) {
         // no screen up: the pads are play's; a press only tells the HUD's prompts which pad is in hand
         prev.clear(); due.clear();
@@ -4547,7 +4561,12 @@ const __mojTurnK = (function buildTurnKernel() {
     requestAnimationFrame(padPoll);
     const cine = FLOW.steps[at.step] && (FLOW.steps[at.step].kind === 'cinematic' || FLOW.steps[at.step].kind === 'cutscene');   // a cinematic has no pause
     if (screen !== 'level' || cine || !navigator.getGamepads) { for (const k in padPrev) delete padPrev[k]; return; }
-    const ps = navigator.getGamepads();
+    const ps = window.__mojReadPads();
+    for (const id in padPrev) {
+      if (ps[Number(id.slice(4))]?.connected) continue;
+      delete padPrev[id];
+      if (pauseBy === id && !seatList.length) pauseBy = null;
+    }
     for (let i = 0; i < ps.length; i++) {
       const p = ps[i];
       if (!p || !p.connected) continue;

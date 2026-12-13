@@ -1,0 +1,1 @@
+For game design, read GAME-BIBLE.md and recipe/campaign.json first. Reference the relevant decision in the design review. Work one encounter at a time and show concepts before changing gameplay. Keep proposed and verified work distinct. Update the source and regenerate the offline book with build-bible.mjs when the design changes. See README.md for dependencies.
